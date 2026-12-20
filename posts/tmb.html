@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TMB | GrAndee Blog</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet-gpx/1.7.0/gpx.min.js" defer></script>
+  <script src="../code.js" defer></script>
+</head>
+<body>
+
+  <header>
+    <nav>
+      <a href="../index.html">← Back to Home</a>
+    </nav>
+  </header>
+
+  <main>
+    <article>
+      <span class="date">December 11, 2026</span>
+      <h1>Tour du Mont Blanc</h1>
+
+      <div class="summary-box">
+        <h3>Trip Overview: 7-Day TMB</h3>
+        <p>We tackled the full Tour du Mont Blanc counter-clockwise in seven days, linking France, Italy, and Switzerland while choosing nearly every variant along the way (followed by a victory-lap in Chamonix). To keep things flexible in mountain weather, we intentionally booked our refuges right before major variant junctions so we could easily bail onto the standard valley route if storms rolled in. Coming from Utah's Wasatch Mountains, the steep climbs and scrambles felt right at home, trading standard valley routes for ridge-line views, alpine lakes, and glacier overlooks.</p>
+
+        <ul class="trip-stats">
+          <li><strong>Dates:</strong> September XX–XX, 2026</li>
+          <li><strong>Route:</strong> Chamonix → Les Houches → Le Pontet → Refuge des Mottets → Rifugio Giorgio Bertone → Auberge Maya-Joie → Refuge Le Peuty → Chamonix</li>
+          <li><strong>Duration:</strong> 7-Day Trek / 6 Nights (Self-guided, refuge-to-refuge. XX miles, YY gain, ZZ loss)</li>
+          <li><strong>Variants Completed:</strong> Le Tour, Col des Fours, Mont de la Saxe, Fenêtre d'Arpette, Lacs des Chéserys & Lac Blanc</li>
+          <li><strong>Weather:</strong> Moody on days 1 and 2, rainy morning on day 3, followed by four straight days of sunshine</li>
+          <li><strong>Top Highlights:</strong> High ridge-line views on each variant (the Trient Glacier from Fenêtre d'Arpette takes the crown), sleeping in a yurt at Le Peuty, listening to the music box at Mottets, riding the Midi tram, and crossing paths with a hissing chamois</li>
+          <li><strong>Biggest Regret:</strong> Not booking an overnight stay at Refuge du Lac Blanc, ordering ham sandwiches at Bertone, and not sorting out the buses before leaving the States</li>
+        </ul>
+      </div>
+
+      <section class="route-explorer" id="top-map" aria-label="Interactive Route Map">
+        <div class="explorer-grid">
+          <div class="map-stage">
+            <div id="tmb-map" class="tmb-map"></div>
+          </div>
+          <div class="stage-pills" id="stagePills" role="toolbar" aria-label="Route stages"></div>
+          <aside class="summary-panel" id="summaryPanel" aria-live="polite"></aside>
+        </div>
+      </section>
+
+      <script>
+        document.addEventListener("DOMContentLoaded", () => {
+          if (typeof renderTmbGpxMap === "function") {
+            renderTmbGpxMap("tmb-map", [
+              {
+                gpxUrl: "../gpx/tmb/slim_gpx_day1.gpx",
+                color: "#2563eb",
+                targetId: "day-1",
+                label: "Day 1",
+                variant: "Arrival Walk",
+                title: "Chamonix to Les Houches",
+                gain: "+4,485 ft",
+                movingTime: "4.75 hours",
+                totalTime: "4.75 hours",
+                loss: "-4,569 ft",
+                hook: "Shook out airport legs on the rocky switchbacks and chained sections from Chamonix into Les Houches."
+              },
+              {
+                gpxUrl: "../gpx/tmb/slim_gpx_day2.gpx",
+                color: "#0d9488",
+                targetId: "day-2",
+                label: "Day 2",
+                variant: "Le Tour Variant",
+                title: "Les Houches to Le Pontet",
+                gain: "+5,265 ft",
+                loss: "-4,677 ft",
+                movingTime: "5.5 hours",
+                totalTime: "6.75 hours",
+                hook: "Sprinted across the swaying suspension bridge on the Tour variant and pushed past Les Contamines to Le Pontet."
+              },
+              {
+                gpxUrl: "../gpx/tmb/slim_gpx_day3.gpx",
+                color: "#d97706",
+                targetId: "day-3",
+                label: "Day 3",
+                variant: "Col des Fours Variant",
+                title: "Le Pontet to Mottets",
+                gain: "+5,529 ft",
+                loss: "-3,265 ft",
+                movingTime: "5.5 hours",
+                totalTime: "7 hours",
+                hook: "Climbed through steady rain over Col du Bonhomme and up onto the jagged, stream-laced pass of Col des Fours."
+              },
+              {
+                gpxUrl: "../gpx/tmb/slim_gpx_day4.gpx",
+                color: "#dc2626",
+                targetId: "day-4",
+                label: "Day 4",
+                variant: "Lago del Miage Detour",
+                title: "Mottets to Bertone",
+                gain: "+6,804 ft",
+                loss: "-6,511 ft",
+                movingTime: "7 hours",
+                totalTime: "8.5 hours",
+                hook: "Crossed into Italy at Col de la Seigne, stopped for croissants and pizza, and climbed 2,500 ft to Bertone."
+              },
+              {
+                gpxUrl: "../gpx/tmb/slim_gpx_day5.gpx",
+                color: "#7c3aed",
+                targetId: "day-5",
+                label: "Day 5",
+                variant: "Mont de la Saxe",
+                title: "Bertone to La Fouly",
+                gain: "+6,325 ft",
+                loss: "-7,461 ft",
+                movingTime: "7.5 hours",
+                totalTime: "9 hours",
+                hook: "Traversed the crowd-free Mont de la Saxe ridge before crossing Grand Col Ferret into Switzerland."
+              },
+              {
+                gpxUrl: "../gpx/tmb/slim_gpx_day6.gpx",
+                color: "#db2777",
+                targetId: "day-6",
+                label: "Day 6",
+                variant: "Fenêtre d'Arpette",
+                title: "La Fouly to Le Peuty",
+                gain: "+5,707 ft",
+                loss: "-6,742 ft",
+                movingTime: "6.5 hours",
+                totalTime: "8.5 hours",
+                hook: "Scrambled through the steep boulder field to the Trient Glacier overlook and slept in a yurt at Le Peuty."
+              },
+              {
+                gpxUrl: "../gpx/tmb/slim_gpx_day7.gpx",
+                color: "#15803d",
+                targetId: "day-7",
+                label: "Day 7",
+                variant: "Lacs des Chéserys & Lac Blanc",
+                title: "Le Peuty to Chamonix",
+                gain: "+7,075 ft",
+                loss: "-7,911 ft",
+                movingTime: "7.5 hours",
+                totalTime: "9.75 hours",
+                hook: "Climbed the switchbacks past Lacs des Chéserys and Lac Blanc before descending all the way into Chamonix."
+              },
+              {
+                color: "#000000",
+                targetId: "day-midi",
+                label: "Touristy",
+                variant: "None",
+                title: "Aiguille du Midi",
+                distance: "XX mi",
+                gain: "+YY ft",
+                loss: "-LL ft",
+                movingTime: "0 hours",
+                totalTime: "10 hours",
+                highPoint: "ZZ ft",
+                hook: "Tram ride to Aiguille du Midi and gear analysis."
+              }
+            ]);
+          }
+        });
+      </script>
+
+      <!-- Day 1 -->
+      <section class="day-section day-1" id="day-1">
+        <header class="day-header">
+          <div class="day-header-main">
+            <span class="day-kicker"><span class="day-dot" aria-hidden="true"></span>Day 01 • Chamonix to Les Houches</span>
+          </div>
+          <div class="day-kicker">
+            <span class="day-stats">9.68 mi • +4485 ft/ -4569 ft</span>
+          </div>
+        </header>
+        <div class="day-content">
+          <p>And so it begins. Fresh off a flight from Salt Lake City, we landed in Geneva expecting the kind of effortless European transit. Instead, the train quote came back around 50 francs <em>far steeper than planned</em> sending us scrambling for Swiss Tours, which only books online. After hunting down Wi-Fi at a random kiosk, we finally locked in a bus to Chamonix. First lesson of the trip: book the damn buses—foreshadowing—BEFORE you leave the States.</p>
+
+          <figure class="photo-tall">
+            <img src="../images/tmb/arrival_church.jpeg" alt="Statue of a priest along the trail toward Les Houches">
+            <figcaption>Statue of Jesus along the trail to Les Houches</figcaption>
+          </figure>
+
+          <p>Two pleasant hours later, the bus dropped us in downtown Chamonix early afternoon. We had originally planned to catch a local bus to our hotel in Les Houches, but after hours of sitting in airports and seats, our legs voted to walk. We jumped onto the switchbacks of the TMB trail instead. Low clouds lingered overhead, parted just enough to frame the Aiguille du Midi, which we confidently misidentified as Mont Blanc. Along the rocky path, we passed a statue of a priest and clipped past a few chained sections that felt unnecessary in dry weather, though welcome in a storm.</p>
+
+          <div class="photo-grid">
+            <figure>
+              <img src="../images/tmb/arrival_chains.JPG" alt="Trail chains on the approach to Les Houches">
+              <figcaption>Trail chains (overkill in dry weather)</figcaption>
+            </figure>
+            <figure>
+              <img src="../images/tmb/arrival_terrain.jpeg" alt="Rocky trail terrain on arrival day">
+              <figcaption>Rocky switchbacks out of Chamonix</figcaption>
+            </figure>
+          </div>
+
+          <p>Rolling into Les Houches, we ran straight into our second lesson of the day: mountain towns close early. We slipped into a bakery just before closing to grab sandwiches, checked into our hotel, and realized too late that we had missed the cutoff to order packed lunches for morning. A slightly chaotic start—but we were officially on the trail.</p>
+
+          <div class="photo-grid">
+            <figure>
+              <img src="../images/tmb/arrival_start_andee.JPG" alt="Andee at the start in Les Houches">
+              <figcaption>Les Houches start!</figcaption>
+            </figure>
+            <figure>
+              <img src="../images/tmb/arrival_start_greg.jpeg" alt="Greg at the start in Les Houches">
+              <figcaption>Ready to roll in Les Houches</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- Day 2 -->
+      <section class="day-section day-2" id="day-2">
+        <header class="day-header">
+          <div class="day-header-main">
+            <span class="day-kicker"><span class="day-dot" aria-hidden="true"></span>Day 02 • LLes Houches to Le Pontet (via Le Tour Variant)</span>
+          </div>
+          <div class="day-kicker">
+            <span class="day-stats">14.5 mi • +5265 ft / -4677 ft</span>
+          </div>
+        </header>
+        <div class="day-content">
+          <p>Our trek officially kicked off at the Ibis hotel in Les Houches, which sits right off the TMB. Knowing we had zero packed lunches waiting for us, we treated ourselves to a big breakfast (best of the trip) and stepped onto the trail.</p>
+
+          <figure>
+            <img src="../images/tmb/day1_start.jpeg" alt="Starting Day 1 of the Tour du Mont Blanc">
+            <figcaption>Starting the Tour du Mont Blanc full of energy</figcaption>
+          </figure>
+
+          <p>Overcast skies kept temperatures near ideal as we turned onto the Tour variant. It threw a few steep inclines at us, though nothing our Wasatch legs could not handle. The real spike of adrenaline was a swaying suspension bridge. I sprinted straight across before Greg could get close enough to bounce the damn thing.</p>
+
+          <div class="photo-grid">
+            <figure>
+              <img src="../images/tmb/day1_variant_2.JPG" alt="Rolling hills along the Tour variant">
+              <figcaption>Climbing the ridge on the Tour variant</figcaption>
+            </figure>
+            <figure>
+              <img src="../images/tmb/day1_bridge.jpeg" alt="Suspension bridge on the Tour variant">
+              <figcaption>Safe on the far side before Greg could bounce the bridge</figcaption>
+            </figure>
+          </div>
+
+          <h3>Pushing Past Les Contamines to Le Pontet</h3>
+
+          <p>By the time the trail dropped into Les Contamines, we really should have stopped for lunch. Instead, we walked straight through town before realizing every food option was behind us. Running purely on pack snacks and stubbornness, we pushed through to our stop for the night at Le Pontet.</p>
+
+          <p>Arriving early meant one thing: collapsing immediately onto their outdoor furniture for a nap. Le Pontet splits small cabin-like buildings into four single rooms with a shared bath. They also have a campground with a communal bathroom that we mistakenly took as ours until we noticed the one right inside our cabin. Dinner kicked off with fresh cantaloupe, moved on to chicken and rice, and finished with a slice of chocolate raspberry cake.</p>
+
+          <div class="photo-grid">
+            <figure>
+              <img src="../images/tmb/day1_ridge.jpeg" alt="Ridge to Mont Truc">
+              <figcaption>Ridge to Mont Truc</figcaption>
+            </figure>
+            <figure>
+              <img src="../images/tmb/day1_variant_refugio.JPG" alt="Looking down on Refuge de Miage after descending Col de Tricot">
+              <figcaption>Looking down on Refuge de Miage after descending Col de Tricot</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- Day 3 -->
+      <section class="day-section day-3" id="day-3">
+        <header class="day-header">
+          <div class="day-header-main">
+            <span class="day-kicker"><span class="day-dot" aria-hidden="true"></span>Day 03 • Le Pontet to Mottets (via Col des Fours Variant)</span>
+          </div>
+          <div class="day-kicker">
+            <span class="day-stats">12.9 mi • +5529 ft / -3265 ft</span>
+          </div>
+        </header>
+        <div class="day-content">
+          <p>Breakfast at Le Pontet came with plenty of variety. However, my jet-lagged brain nearly cracked a raw egg onto my plate before a friendly fellow hiker mentioned that you have to boil them. Crisis averted, we stepped onto the trail at 7:30 AM bound for Refuge des Mottets.</p>
+
+          <p>This turned out to be our worst weather day of the entire trip with just a steady light rain our ponchos handled effortlessly. Rather than detouring up into the clouds toward Lacs Jovet, we kept our heads down and pushed steadily upward.</p>
+
+          <figure>
+            <img src="../images/tmb/day2_rain.JPG" alt="Hiking in ponchos in light rain on Day 2">
+            <figcaption>Hiking in ponchos up toward Col du Bonhomme</figcaption>
+          </figure>
+
+          <p>We started the climb in a crowd, though the pack thinned out fast. Measured against our usual climbs back home in the Wasatch, the ascent felt surprisingly manageable and fun with spectacular views.</p>
+
+          <h3>Taking the Col des Fours Variant</h3>
+
+          <p>At the junction where the standard route drops into the fork of Les Chapieux and the Col des Fours variant climbs higher, I was ready to bail. Greg lobbied for the high route, and I grudgingly gave in. The variant was absolute magic.</p>
+
+          <p>Cresting the high pass dropped us down a steep hillside laced with small streams and framed by jagged peaks. Along the way, we chatted with a group of Canadian hikers who agreed the terrain felt gentler than home. Near the bottom, we paused beside Lac des Mires and had our lunch from Le Pontet: a very dry ham sandwich, an apple, a granola bar, and juice.</p>
+
+          <div class="photo-grid">
+            <figure>
+              <img src="../images/tmb/day2_view.jpeg" alt="Jagged peaks seen from the Col des Fours pass">
+              <figcaption>Worth the climb: jagged peaks from Col des Fours</figcaption>
+            </figure>
+            <figure>
+              <img src="../images/tmb/day2_lake_mires.JPG" alt="Reflections on Lac des Mires">
+              <figcaption>Reflections on Lac des Mires (site of the world's driest sandwich)</figcaption>
+            </figure>
+          </div>
+
+          <h3>A Night at Refuge des Mottets</h3>
+
+          <p>After lunch, we continued our trek down through a very muddy trail that led to a road. That road led us to Refuge des Mottets, a rustic country refuge with dorm rooms where we bunked alongside a lovely couple from Quebec. Dinner opened with coleslaw, moved on to hearty bread, rice, and boiled sausage—which I flat-out refused to touch, though Greg swore it was good—and redeemed itself completely with a soft crème brûlée. Midway through the meal, the staff brought out an antique, hand-cranked music box that filled the warm wooden dining room with nostalgic, mechanical melodies, turning a rainy trail evening into a lively sing-along.</p>
+
+          <div class="photo-grid">
+            <figure>
+              <img src="../images/tmb/day2_cows.jpeg" alt="Alpine cows grazing on Day 2">
+              <figcaption>Alpine cows along the route</figcaption>
+            </figure>
+            <figure>
+              <img src="../images/tmb/day2_mottets.jpeg" alt="Refuge des Mottets">
+              <figcaption>Home for the night at Refuge des Mottets</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- Day 4 -->
+      <section class="day-section day-4" id="day-4">
+        <header class="day-header">
+          <div class="day-header-main">
+            <span class="day-kicker"><span class="day-dot" aria-hidden="true"></span>Day 04 • Mottets to Bertone with Lago del Miage Detour</span>
+          </div>
+          <div class="day-kicker">
+            <span class="day-stats">19.1 mi • +6894 ft / -6511 ft</span>
+          </div>
+        </header>
+        <div class="day-content">
+          <p>Mottets sent us off with a simple breakfast heavy on dense bread that required plenty of water to wash down. A strong high-pressure system had swept in overnight, kicking off four straight days of bluebird sunshine.</p>
+
+          <p>The trail was steep, shooting straight out of Mottets toward Col de la Seigne. It was a pure leg-burner and carried us past Rifugio Elisabetta perched up on its ridge.</p>
+
+          <figure>
+            <img src="../images/tmb/day3_view_blanc.JPG" alt="Mont Blanc massif partly in clouds from Col de la Seigne">
+            <figcaption>Mont Blanc massif with clouds clinging to the summit</figcaption>
+          </figure>
+
+          <p>By mid-morning we crested Col de la Seigne and got our very first true look at Mont Blanc. Clouds still clung to the summit—boo!—yet the sheer scale of the glaciers and jagged ridges sprawling below was amazing.</p>
+
+          <h3>Croissants in Italy & Lago del Miage</h3>
+
+          <p>Dropping down the other side meant crossing into Italy, a border best marked by greetings shifting overnight from <em>bonjour</em> to <em>buongiorno</em> at Cabane du Combal. Having skipped Mottets' uninspiring packed lunch, we rewarded ourselves with chocolate croissants there that were genuinely unreal.</p>
+
+          <p>Before continuing down the valley, we took the short side trail up to Lago del Miage above the cabane. This is likely a dramatic lake in spring, though shrunk to a fraction of its size by fall. Back on the main path, our pace had us easily tracking for Courmayeur before 1:00 PM, leaving plenty of time to filter water with our Katadyn BeFrees and soak in the valley.</p>
+
+          <div class="photo-grid">
+            <figure>
+              <img src="../images/tmb/day3_lakemiage.jpeg" alt="Lago del Miage near Cabane du Combal">
+              <figcaption>Lago del Miage (shrunk down to its fall size)</figcaption>
+            </figure>
+            <figure>
+              <img src="../images/tmb/day3_courmeyer_first.jpeg" alt="First view of Courmayeur and the climb toward Bertone">
+              <figcaption>First view of Courmayeur, with the climb toward Bertone ahead</figcaption>
+            </figure>
+          </div>
+
+          <h3>Eating Like Kings in Courmayeur & The Climb to Bertone</h3>
+
+          <p>Courmayeur had effortless mountain-town charm. We nearly sat down at an overpriced pizzeria before Greg spotted Pan Per Focaccia, a tucked-away bakery turning out fresh pizza by the slice and pastries. Best food of the trip; we ate like kings and paid like peasants.</p>
+
+          <p>Full stomachs made the next stretch hurt: a relentless 2,500-foot climb straight up the hillside to Rifugio Bertone in afternoon heat—and that was after already logging roughly 16 miles with over 4,500 feet of gain and 6,000 feet of loss just to reach Courmayeur. We powered through, waited out the 4:00 PM check-in, and locked our main packs outside (a bedbug precaution that meant bringing only sleep essentials inside). Dinner included cheese to start, pasta next, and a raspberry parfait for dessert—before flipping on the Wi-Fi just in time for us to download Day 4's GPS tracks.</p>
+
+          <div class="photo-grid">
+            <figure>
+              <img src="../images/tmb/day3_pizza.jpeg" alt="Slices of pizza in Courmayeur">
+              <figcaption>Eating like kings at Pan Per Focaccia in Courmayeur</figcaption>
+            </figure>
+            <figure>
+              <img src="../images/tmb/day3_bertone.jpeg" alt="View back toward Mont Blanc from Rifugio Bertone">
+              <figcaption>Looking back toward Mont Blanc from Bertone</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- Day 5 -->
+      <section class="day-section day-5" id="day-5">
+        <header class="day-header">
+          <div class="day-header-main">
+            <span class="day-kicker"><span class="day-dot" aria-hidden="true"></span>Day 05 • Bertone to La Fouly via Mont de la Saxe Variant</span>
+          </div>
+          <div class="day-kicker">
+            <span class="day-stats">18.7 mi • +6325 ft / -7461 ft</span>
+          </div>
+        </header>
+        <div class="day-content">
+          <p>For all the magic of Bertone's dinner, breakfast was nonexistent: tiny slivers of bread, single jam packets, and tea or hot cocoa. We hit the trail early and were rewarded with golden morning light on the peaks.</p>
+
+          <p>Rather than following the crowd along the main balcony trail, we climbed onto the exposed spine of the Mont de la Saxe variant. It was an unexpected hidden gem with sweeping views and a dramatic curve that framed the Mont Blanc massif as we dropped back toward the main route.</p>
+
+          <figure>
+            <img src="../images/tmb/day4_high.jpeg" alt="High ridge view along the Mont de la Saxe variant">
+            <figcaption>Crowd-free ridge walking on the Mont de la Saxe variant</figcaption>
+          </figure>
+
+          <p>Streams made water filtering easy, and we barely saw another hiker save for a few dots scrambling toward a glacier above (had it been an alpine lake, we'd have joined them). Rejoining the main trail carried us past Rifugio Bonatti and up the valley to Rifugio Elena, our lunch stop before climbing into Switzerland.</p>
+
+          <h3>Sheepdogs & Crossing Grand Col Ferret into Switzerland</h3>
+
+          <p>At Elena we unpacked our lunch from Bertone: a ham sandwich, a pear, and juice. One bite confirmed the ham was rough; we should have chosen cheese. Looking up at the steep, sketchy face of the Petit Col Ferret shortcut, we quickly ruled out shaving miles there and stuck to the main climb up Grand Col Ferret.</p>
+
+          <p>Along the way, shepherds worked the slopes with trained sheepdogs, steering them across the hillside using nothing but sharp whistles. Cresting Grand Col Ferret rewarded the effort with rolling green Swiss valleys set beneath jagged peaks before starting the long descent toward La Fouly.</p>
+
+          <div class="photo-grid">
+            <figure>
+              <img src="../images/tmb/day4_framed.jpeg" alt="Mountain peaks framed from the Mont de la Saxe variant">
+              <figcaption>The Mont Blanc massif framed along the Mont de la Saxe curve</figcaption>
+            </figure>
+            <figure>
+              <img src="../images/tmb/day4_grandcol.JPG" alt="Climbing toward Grand Col Ferret">
+              <figcaption>Grinding up Grand Col Ferret toward the Swiss border</figcaption>
+            </figure>
+          </div>
+
+          <h3>Swiss Supermarket Dinner & German Roommates at Maya-Joie</h3>
+
+          <p>Down in La Fouly we checked into Auberge Maya-Joie—easily my least favorite stay of the trek. Just like Bertone, Maya had us stash our bags downstairs while we slept upstairs. The owner had weirdly talked us out of booking dinner and, instead, sent us to the local supermarket. Officially traumatized by trail ham, we stocked up on bread, cheese, and snacks to cover both dinner and tomorrow's lunch. I greeted the cashier with a confident <em>Schönen Tag</em> before remembering we were in French-speaking Switzerland.</p>
+
+          <p>Back upstairs, we met our bunkmates: two friendly Germans from Hamburg and Frankfurt. Testing my German proved it has seen better days—haha—though their English was great and they made fun company. Maya-Joie was cheap for Switzerland, though I would not book it twice.</p>
+
+          <div class="photo-grid">
+            <figure>
+              <img src="../images/tmb/day4_lafouly.jpeg" alt="Descending into the Swiss Val Ferret toward La Fouly">
+              <figcaption>Dropping into Switzerland's Val Ferret toward La Fouly</figcaption>
+            </figure>
+            <figure>
+              <img src="../images/tmb/day4_water.jpeg" alt="Stream flowing through La Fouly">
+              <figcaption>Water flowing through La Fouly</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- Day 6 -->
+      <section class="day-section day-6" id="day-6">
+        <header class="day-header">
+          <div class="day-header-main">
+            <span class="day-kicker"><span class="day-dot" aria-hidden="true"></span>Day 06 • La Fouly to Le Peuty via Fenêtre d'Arpette Variant</span>
+          </div>
+          <div class="day-kicker">
+            <span class="day-stats">18.1 mi • +5707 ft / -6742 ft</span>
+          </div>
+        </header>
+        <div class="day-content">
+          <p>Maya-Joie redeemed itself slightly at breakfast with a solid spread. The opening miles from La Fouly to Champex-Lac wound gently through woods beside the river before kicking up a final hill into town. I would have taken a bus for this flat stretch.</p>
+
+          <p>Champex-Lac itself felt like a postcard lakeside village, complete with turquoise water and a bakery where we picked up chocolate croissants.</p>
+
+          <figure>
+            <img src="../images/tmb/day5_lac_champex.JPG" alt="Turquoise water at Champex-Lac">
+            <figcaption>The turquoise water of Champex-Lac</figcaption>
+          </figure>
+
+          <h3>Over Fenêtre d'Arpette & Views of the Trient Glacier</h3>
+
+          <p>From the lake, we skipped the valley route through Bovine and aimed straight for the high Fenêtre d'Arpette variant. What starts gentle soon pitches into a steep boulder field near the pass. Calling it a "scramble" felt generous compared to the Wasatch, though plenty of hikers around us looked nervous picking across the rocks.</p>
+
+          <p>Squeezing through the narrow notch at the top opened onto an up-close wall of ice: the massive Trient Glacier. We followed a short spur even closer to the ice to eat the bread, cheese, and snacks we had hauled over from the La Fouly supermarket, though a biting glacial wind kept our break short.</p>
+
+          <div class="photo-grid">
+            <figure>
+              <img src="../images/tmb/day5_boulderfield.jpeg" alt="Boulder field on the approach to Fenêtre d'Arpette">
+              <figcaption>Picking through the boulder field up to Fenêtre d'Arpette</figcaption>
+            </figure>
+            <figure>
+              <img src="../images/tmb/day5_darpett.jpeg" alt="Trient Glacier viewed from Fenêtre d'Arpette">
+              <figcaption>Worth every step: the Trient Glacier</figcaption>
+            </figure>
+          </div>
+
+          <p>The backside descent traded boulders for a long, knee-pounding drop past Chalet du Glacier perched below the ice. Lower down, we crossed a suspension bridge—which Greg naturally bounced the entire way across—and walked past a helicopter parked right on the road with no pilot anywhere in sight.</p>
+
+          <h3>Sleeping in a Yurt at Gîte Alpage Le Peuty</h3>
+
+          <p>Our reward at the bottom was a cozy yurt shared with two fellow Americans, Daniel from Texas and a quieter guy from Seattle. Daniel was ten days into his hike and spent the afternoon catching up on laundry while we were too dead to move.</p>
+
+          <p>Dinner brought crusty bread and salad, chicken and rice with gravy—a normal abomination I happily ate out of sheer hunger—and a brownie to finish. Falling asleep inside that yurt was pure magic.</p>
+
+          <div class="photo-grid">
+            <figure>
+              <img src="../images/tmb/day5_bridge_2.JPG" alt="Suspension bridge along the descent on Day 5">
+              <figcaption>The bridge Greg bounced on</figcaption>
+            </figure>
+            <figure>
+              <img src="../images/tmb/day5_yurt.JPG" alt="Yurt accommodation at Gîte Alpage Le Peuty">
+              <figcaption>Our cozy yurt for the night at Gîte Alpage Le Peuty</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- Day 7 -->
+      <section class="day-section day-7" id="day-7">
+        <header class="day-header">
+          <div class="day-header-main">
+            <span class="day-kicker"><span class="day-dot" aria-hidden="true"></span>Day 07 • Le Peuty to Chamonix via Lacs des Chéserys & Lac Blanc</span>
+          </div>
+          <div class="day-kicker">
+            <span class="day-stats">17.9 mi • +7075 ft / -7911 ft</span>
+          </div>
+        </header>
+        <div class="day-content">
+          <p>Le Peuty sent us into our final day with a fruit breakfast spread. Knowing a massive push lay ahead, we bolted straight onto the climb behind the refuge, only to realize partway up that we had left our ordered packed lunches sitting behind.</p>
+
+          <p>Greg dropped his pack and sprinted back down while I watched the bags. The second he disappeared out of sight, I strapped his pack onto my front and started hiking uphill carrying both; a heroic move until Greg jogged back up holding our lunches with zero hands left to carry his bag. We stuffed the food away and kept climbing.</p>
+
+          <figure>
+            <img src="../images/tmb/day6_lac_blanc.jpeg" alt="Lac Blanc with Mont Blanc rising behind it">
+            <figcaption>Lac Blanc with Mont Blanc towering behind it</figcaption>
+          </figure>
+
+          <h3>The "Switchbacks from Hell" & Lacs des Chéserys</h3>
+
+          <p>Crossing back into France over Col de Balme and dropping down to Tré-le-Champ, we stared up at what we immediately christened the "switchbacks from hell" and swore we would not touch them. Filtering water at the base changed our minds fast: those switchbacks bypassed the infamous cliffside ladders where hikers routinely freeze up with vertigo. Up we went.</p>
+
+          <p>Best call of the entire trek. Climbing higher unlocked sweeping valley panoramas and brought us past Lacs des Chéserys—a chain of alpine lakes. We stopped there for my favorite lunch of the trip: a roast beef sandwich with amazing seasoning, two pears, and Corn Nuts.</p>
+
+          <div class="photo-grid">
+            <figure>
+              <img src="../images/tmb/day6_ridgeline_views.jpeg" alt="Panoramic views from the high ridgeline on Day 6">
+              <figcaption>Worth the "switchbacks from hell": high ridge-line panoramas</figcaption>
+            </figure>
+            <figure>
+              <img src="../images/tmb/day6_littlelakes.jpeg" alt="Lacs des Chéserys alpine lakes">
+              <figcaption>Lacs des Chéserys — site of the trip's best trail lunch</figcaption>
+            </figure>
+          </div>
+
+          <h3>The Lac Blanc Variant & Final Descent to Chamonix</h3>
+
+          <p>Our legs were officially done, yet we pushed onward to the Lac Blanc variant and even raced fellow hikers. The turquoise water and view of Mont Blanc were unreal. Standing above that lake was worth every step but not booking a night at Refuge du Lac Blanc remains my biggest regret of the trip.</p>
+
+          <p>Instead of bailing on the La Flégère cable car, we walked the entire descent into Chamonix, even catching an angry hiss from a wild chamois along the way. Rolling into Hôtel Eden in Les Praz, the owner upgraded us to a room facing Mont Blanc. Celebrating our trek over pizza at family-owned Les Lanchers closed the loop on the highest possible note.</p>
+
+          <div class="photo-grid">
+            <figure>
+              <img src="../images/tmb/day6_flegere.JPG" alt="Lake near the La Flégère cable car">
+              <figcaption>Tarn near the La Flégère cable car</figcaption>
+            </figure>
+            <figure>
+              <img src="../images/tmb/day6_chamois.jpeg" alt="Wild chamois spotted during the descent on Day 6">
+              <figcaption>The hissing chamois on the descent</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- Touristy Day -->
+      <section class="day-section day-midi" id="day-midi">
+        <header class="day-header">
+          <div class="day-header-main">
+            <span class="day-kicker"><span class="day-dot" aria-hidden="true"></span>Bonus • Aiguille du Midi</span>
+          </div>
+          <div class="day-kicker">
+            <span class="day-stats">Tram to 12,600+ ft</span>
+          </div>
+        </header>
+        <div class="day-content">
+          <p>We built in one extra day in Chamonix to play tourist and quickly learned that tired legs and travel logistics make a rough combination. Our old nemesis, Swiss Tours, struck again when both of our cards blocked the foreign transaction. Fortunately, Greg's phone plan let him call his bank and clear the charge, which saved us from paying triple.</p>
+
+          <figure>
+            <img src="../images/tmb/ga_midi_top_color.jpeg" alt="View from the top of Aiguille du Midi">
+            <figcaption>Top of Aiguille du Midi</figcaption>
+          </figure>
+
+          <p>By the time the bus was sorted, our multi-pass plan for both the ice caves and Aiguille du Midi had shrunk to just the Midi. One final hiccup hit at the gate when I realized we needed the ticket downloaded on my phone rather than just an authorization number, until a kind staff member lent me her hotspot.</p>
+
+          <div class="photo-grid">
+            <figure>
+              <img src="../images/tmb/midi_climbers_1.jpeg" alt="Mountaineers on the ridge near Aiguille du Midi">
+              <figcaption>Climbers on the ridge</figcaption>
+            </figure>
+            <figure>
+              <img src="../images/tmb/midi_climbers_2.jpeg" alt="Alpine climbers along the exposed route">
+              <figcaption>Mixed climbing on the ridges</figcaption>
+            </figure>
+          </div>
+
+          <p>From there, the tram whisked us up 4,100 feet to an intermediate restaurant terrace before a second tram carried us all the way to the 12,600ft peak. Normally I dodge big tourist attractions, yet watching mixed climbers work the ridges, seeing how the station was anchored straight into sheer rock, and standing face-to-face with Mont Blanc made it an awesome victory lap. Just go early or late—midday sun up there does not mess around.</p>
+
+          <div class="photo-grid">
+            <figure>
+              <img src="../images/tmb/midi_structure.jpeg" alt="Aiguille du Midi station built into the mountain">
+              <figcaption>Station built into the mountain rock</figcaption>
+            </figure>
+            <figure>
+              <img src="../images/tmb/midi_exit.jpeg" alt="High-alpine route starting point near Aiguille du Midi">
+              <figcaption>High-route launch point for Mont Blanc climbs</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <div class="summary-box">
+        <h3>Gear Analysis</h3>
+        <p>Six days, three countries, countless ridge-line variants, and enough trail ham to last a lifetime... the Tour du Mont Blanc lived up to every bit of the hype.</p>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <p>© 2026 GrAndee Blog</p>
+  </footer>
+<a class="floating-map-btn" id="floatingMapBtn" href="#top-map" aria-label="Return to route map">&uarr; Map</a>
+</body>
+</html>

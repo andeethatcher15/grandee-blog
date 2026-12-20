@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="GrAndee Blog Test"
+     xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>TMB Day 1 Test Track</name>
+  </metadata>
+  <trk>
+    <name>Les Houches to Bellevue Approach</name>
+    <trkseg>
+      <trkpt lat="45.8897" lon="6.7981"><ele>1008</ele></trkpt>
+      <trkpt lat="45.8935" lon="6.7932"><ele>1085</ele></trkpt>
+      <trkpt lat="45.8978" lon="6.7864"><ele>1190</ele></trkpt>
+      <trkpt lat="45.9012" lon="6.7785"><ele>1315</ele></trkpt>
+      <trkpt lat="45.9046" lon="6.7710"><ele>1440</ele></trkpt>
+      <trkpt lat="45.9089" lon="6.7642"><ele>1565</ele></trkpt>
+    </trkseg>
+  </trk>
+</gpx>
