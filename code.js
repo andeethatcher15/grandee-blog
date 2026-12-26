@@ -80,7 +80,34 @@ function renderTmbGpxMap(mapElementId, tracks = []) {
   const canHover = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
   let selectedId = null;
+  let initialFitDone = false;
   const routeState = new Map();
+  const fullBounds = L.latLngBounds();
+  const FALLBACK_COLORS = {
+  "day-1": "#0057b8",
+  "day-2": "#e05a1e",
+  "day-3": "#16803c",
+  "day-4": "#c2185b",
+  "day-5": "#d49b00",
+  "day-6": "#4f46e5",
+  "day-7": "#00838f",
+  "day-gear": "#2b303a",
+  "day-midi": "#2b303a",
+};
+
+function resolveTrackColor(track) {
+  if (track.color) return track.color;
+  const el = track.targetId ? document.getElementById(track.targetId) : null;
+  const cssColor = el
+    ? getComputedStyle(el).getPropertyValue("--day-accent").trim()
+    : "";
+  return cssColor || FALLBACK_COLORS[track.targetId] || "#0057b8";
+}
+
+// Normalize once so polylines, pills, overview dots, and SVG profiles all share the exact hex
+tracks.forEach((t) => {
+  t.color = resolveTrackColor(t);
+});
 
   function formatSignedStat(val, fallbackPrefix) {
     const str = String(val ?? "").trim();
@@ -90,31 +117,57 @@ function renderTmbGpxMap(mapElementId, tracks = []) {
   }
 
   function escapeHtml(val) {
+    const amp = String.fromCharCode(38);
     return String(val ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+      .replace(/&/g, `${amp}amp;`)
+      .replace(/</g, `${amp}lt;`)
+      .replace(/>/g, `${amp}gt;`)
+      .replace(/"/g, `${amp}quot;`);
   }
 
-  const map = L.map(mapElementId, { scrollWheelZoom: false });
-  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}", {
-    maxZoom: 18,
-    attribution: "Tiles &copy; Esri",
-  }).addTo(map);
+  const map = L.map(mapElementId, { scrollWheelZoom: false, minZoom: 8 });
+  L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+    {
+      maxZoom: 18,
+      attribution: "Tiles © Esri",
+    }
+  ).addTo(map);
 
-  map.setView([45.9237, 6.8694], 11);
+  // Neutral Mont Blanc fallback while GPX files fetch
+  map.setView([45.9237, 6.8694], 10);
 
-  new ResizeObserver(() => map.invalidateSize()).observe(mapEl);
+  function fitFullRoute(animate = false) {
+    map.invalidateSize({ pan: false });
+    if (fullBounds.isValid()) {
+      const sw = fullBounds.getSouthWest();
+      const ne = fullBounds.getNorthEast();
+      const latSpan = ne.lat - sw.lat;
+      const lngSpan = ne.lng - sw.lng;
 
-  const combinedBounds = L.latLngBounds();
+      // Guard against an outlier point pulling the camera far outside the route area
+      if (latSpan > 2.5 || lngSpan > 2.5) {
+        console.warn("Outlier GPX bounds detected:", fullBounds.toBBoxString());
+        map.setView([45.9237, 6.8694], 10, { animate });
+        return;
+      }
 
-  function extendMapBounds(layerBounds) {
-    if (layerBounds && layerBounds.isValid()) {
-      combinedBounds.extend(layerBounds);
-      map.fitBounds(combinedBounds, { padding: [24, 24] });
+      map.fitBounds(fullBounds, {
+        padding: [12, 12],
+        maxZoom: 13,
+        animate,
+      });
     }
   }
+
+  // Keep Leaflet tiles synced with container resizes; re-fit once if first paint was 0x0
+  new ResizeObserver(() => {
+    map.invalidateSize({ pan: false });
+    if (!initialFitDone && fullBounds.isValid() && map.getSize().x > 0 && map.getSize().y > 0) {
+      initialFitDone = true;
+      fitFullRoute(false);
+    }
+  }).observe(mapEl);
 
   // Haversine helper (miles) + elevation profile builder from <ele> tags
   function haversineMiles(lat1, lon1, lat2, lon2) {
@@ -144,7 +197,7 @@ function renderTmbGpxMap(mapElementId, tracks = []) {
       seg.querySelectorAll("trkpt").forEach((pt) => {
         const lat = parseFloat(pt.getAttribute("lat"));
         const lon = parseFloat(pt.getAttribute("lon"));
-        if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+        if (!Number.isFinite(lat) || !Number.isFinite(lon) || (lat === 0 && lon === 0)) return;
 
         segCoords.push([lat, lon]);
         if (prevPt) {
@@ -163,7 +216,6 @@ function renderTmbGpxMap(mapElementId, tracks = []) {
       if (segCoords.length) segments.push(segCoords);
     });
 
-    // Decimate profile to ~140 points for a crisp, lightweight SVG
     const step = Math.max(1, Math.floor(rawProfile.length / 140));
     const profile = rawProfile.filter((_, i) => i % step === 0 || i === rawProfile.length - 1);
 
@@ -268,7 +320,6 @@ function renderTmbGpxMap(mapElementId, tracks = []) {
     if (!summaryPanel) return;
     const track = tracks.find((t) => t.targetId === selectedId);
 
-    // Default state: collapsed on mobile, docked overview list on desktop
     if (!track) {
       summaryPanel.classList.remove("is-open");
       summaryPanel.innerHTML = `
@@ -278,26 +329,17 @@ function renderTmbGpxMap(mapElementId, tracks = []) {
           <p class="summary-hook">Click any route on the map or pick a stage below to inspect stats.</p>
           <ul class="overview-list">
             ${tracks
-              .map((t) => {
-                const subline = [
-                  t.variant,
-                  t.distance,
-                  formatSignedStat(t.gain ?? t.elevationGain, "+"),
-                  formatSignedStat(t.loss ?? t.elevationLoss, "-"),
-                ]
-                  .filter(Boolean)
-                  .join(" · ");
-                return `
+              .map(
+                (t) => `
               <li>
                 <button type="button" class="overview-item" data-select="${t.targetId}">
                   <div>
                     <strong>${t.label}${t.title ? `: ${t.title}` : ""}</strong>
-                    <!-- <span class="overview-meta">${escapeHtml(subline)}</span> -->
                   </div>
                   <span class="dot" style="background:${t.color || "#2563eb"}"></span>
                 </button>
-              </li>`;
-              })
+              </li>`
+              )
               .join("")}
           </ul>
         </div>
@@ -358,12 +400,18 @@ function renderTmbGpxMap(mapElementId, tracks = []) {
     selectedId = targetId;
     updateMapStyles();
     renderSummary();
+
+    const entry = routeState.get(targetId);
+    if (entry?.bounds?.isValid()) {
+      map.fitBounds(entry.bounds, { padding: [36, 36], maxZoom: 13, animate: true });
+    }
   }
 
   function clearSelection() {
     selectedId = null;
     updateMapStyles();
     renderSummary();
+    fitFullRoute(true);
   }
 
   map.on("click", clearSelection);
@@ -388,10 +436,12 @@ function renderTmbGpxMap(mapElementId, tracks = []) {
     });
   }
 
-  // Load each <60KB GPX file and build visible + wide touch-target polylines
-  tracks.forEach(async (track) => {
-    routeState.set(track.targetId, { visibleLine: null, profile: [] });
-    try {
+  // Load all GPX files first, then fit the full loop ONCE deterministically
+  Promise.allSettled(
+    tracks.map(async (track) => {
+      if (!track.gpxUrl) return;
+      routeState.set(track.targetId, { visibleLine: null, bounds: null, profile: [] });
+
       const response = await fetch(track.gpxUrl, { cache: "no-store" });
       if (!response.ok) throw new Error(`HTTP ${response.status} for ${track.gpxUrl}`);
 
@@ -419,7 +469,16 @@ function renderTmbGpxMap(mapElementId, tracks = []) {
         selectRoute(track.targetId);
       });
 
+      const hoverLabel = track.title ? `${track.label}: ${track.title}` : track.label;
+
       if (canHover()) {
+        hitLine.bindTooltip(escapeHtml(hoverLabel), {
+          sticky: true,
+          direction: "top",
+          opacity: 0.95,
+          className: "route-hover-tooltip",
+        });
+
         hitLine.on("mouseover", () => {
           if (selectedId !== track.targetId) {
             visibleLine.setStyle({ weight: 6, opacity: 1 });
@@ -432,12 +491,28 @@ function renderTmbGpxMap(mapElementId, tracks = []) {
         });
       }
 
-      routeState.set(track.targetId, { visibleLine, profile });
-      extendMapBounds(visibleLine.getBounds());
+      const layerBounds = visibleLine.getBounds();
+      if (layerBounds.isValid()) {
+        fullBounds.extend(layerBounds);
+      }
+
+      routeState.set(track.targetId, { visibleLine, bounds: layerBounds, profile });
       if (selectedId === track.targetId) renderSummary();
-    } catch (err) {
-      console.error("GPX load failed:", track.gpxUrl, err);
+    })
+  ).then((results) => {
+    const failed = results.filter((r) => r.status === "rejected");
+    if (failed.length) {
+      console.warn("Some GPX tracks failed to load:", failed.map((f) => f.reason));
     }
+
+    requestAnimationFrame(() => {
+      map.invalidateSize({ pan: false });
+      if (!selectedId && fullBounds.isValid()) {
+        initialFitDone = true;
+        fitFullRoute(false);
+      }
+    });
+    setTimeout(() => map.invalidateSize({ pan: false }), 250);
   });
 
   renderSummary();
@@ -445,25 +520,80 @@ function renderTmbGpxMap(mapElementId, tracks = []) {
 
 (() => {
   const mapSection = document.getElementById("top-map");
-  const btn = document.getElementById("floatingMapBtn");
-  if (!mapSection || !btn) return;
+  const strip = document.getElementById("stageStrip");
+  const labelEl = document.getElementById("stageStripLabel");
+  const dotEl = document.getElementById("stageStripDot");
+  const prevLink = document.getElementById("stagePrevLink");
+  const nextLink = document.getElementById("stageNextLink");
+  const floatingBtn = document.getElementById("floatingMapBtn");
+  const sections = Array.from(
+  document.querySelectorAll("section.day-section[id], section.gear-section[id]")
+);
 
-  const updateVisibility = () => {
-    const rect = mapSection.getBoundingClientRect();
-    btn.classList.toggle("is-visible", rect.bottom < 0);
+  if (!mapSection || !strip || !sections.length) return;
+
+  const anchorOffset = 96; // matches scroll-margin-top clearance
+  let rafId = null;
+
+  const getStageLabel = (section) => {
+    const kicker = section.querySelector(".day-kicker")?.textContent?.trim();
+    const heading = section.querySelector(".day-title, h2, h3")?.textContent?.trim();
+    return kicker || heading || section.id;
   };
 
-  if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver(updateVisibility, { threshold: 0 });
-    observer.observe(mapSection);
-  }
+  const setNavLink = (link, targetSection, prefix) => {
+    if (!link) return;
+    if (!targetSection) {
+      link.href = "#";
+      link.setAttribute("aria-disabled", "true");
+      link.removeAttribute("title");
+      return;
+    }
+    const label = getStageLabel(targetSection);
+    link.href = `#${targetSection.id}`;
+    link.removeAttribute("aria-disabled");
+    link.title = `${prefix}: ${label}`;
+  };
 
-  window.addEventListener("scroll", updateVisibility, { passive: true });
-  window.addEventListener("resize", updateVisibility, { passive: true });
-  window.addEventListener("hashchange", () => requestAnimationFrame(updateVisibility));
-  if ("onscrollend" in window) {
-    window.addEventListener("scrollend", updateVisibility, { passive: true });
-  }
-  document.addEventListener("DOMContentLoaded", updateVisibility);
-  updateVisibility();
+  const update = () => {
+    rafId = null;
+
+    const pastMap = mapSection.getBoundingClientRect().bottom < 0;
+    strip.hidden = !pastMap;
+    strip.classList.toggle("is-visible", pastMap);
+
+    if (floatingBtn) {
+      floatingBtn.classList.toggle("is-visible", pastMap && strip.offsetHeight === 0);
+    }
+
+    if (!pastMap) return;
+
+    let currentIndex = 0;
+    for (let i = 0; i < sections.length; i += 1) {
+      if (sections[i].getBoundingClientRect().top <= anchorOffset) {
+        currentIndex = i;
+      } else {
+        break;
+      }
+    }
+
+    const current = sections[currentIndex];
+    const accent = getComputedStyle(current).getPropertyValue("--day-accent").trim();
+
+    if (labelEl) labelEl.textContent = getStageLabel(current);
+    if (dotEl && accent) dotEl.style.backgroundColor = accent;
+
+    setNavLink(prevLink, sections[currentIndex - 1] || null, "Previous");
+    setNavLink(nextLink, sections[currentIndex + 1] || null, "Next");
+  };
+
+  const scheduleUpdate = () => {
+    if (rafId !== null) return;
+    rafId = window.requestAnimationFrame(update);
+  };
+
+  window.addEventListener("scroll", scheduleUpdate, { passive: true });
+  window.addEventListener("resize", scheduleUpdate, { passive: true });
+  document.addEventListener("DOMContentLoaded", update);
+  update();
 })();
