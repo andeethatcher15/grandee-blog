@@ -1,3 +1,109 @@
+function escapeSummaryHtml(val) {
+  const amp = String.fromCharCode(38);
+  return String(val ?? "")
+    .replace(/&/g, `${amp}amp;`)
+    .replace(/</g, `${amp}lt;`)
+    .replace(/>/g, `${amp}gt;`)
+    .replace(/"/g, `${amp}quot;`);
+}
+
+function createEndpointFlagIcon(kind) {
+  const isBoth = kind === "both";
+  const label = isBoth ? "S/F" : kind === "start" ? "S" : "F";
+  const width = isBoth ? 36 : 26;
+  const height = 26;
+
+  return L.divIcon({
+    className: `route-flag-icon is-${kind}`,
+    html: `
+      <span class="flag-pole" aria-hidden="true"></span>
+      <span class="flag-pennant">${label}</span>
+    `,
+    iconSize: [width, height],
+    iconAnchor: [3, height], // flagpole base sits on exact GPX point
+  });
+}
+
+function addStartFinishMarkers(map, segments, canHover) {
+  if (!map || !Array.isArray(segments) || !segments.length) return [];
+
+  const startPt = segments[0]?.[0];
+  const lastSeg = segments[segments.length - 1];
+  const endPt = lastSeg?.[lastSeg.length - 1];
+  if (!startPt || !endPt) return [];
+
+  const sameSpot =
+    Math.hypot(startPt[0] - endPt[0], startPt[1] - endPt[1]) < 0.00025; // ~25 m
+
+  const created = [];
+
+  if (sameSpot) {
+    const bothMarker = L.marker(startPt, {
+      icon: createEndpointFlagIcon("both"),
+      interactive: canHover,
+      keyboard: false,
+      zIndexOffset: 200,
+    }).addTo(map);
+
+    if (canHover) {
+      bothMarker.bindTooltip("Start / Finish", {
+        direction: "top",
+        offset: [12, -24],
+        opacity: 0.95,
+        className: "route-hover-tooltip",
+      });
+    }
+    created.push(bothMarker);
+    return created;
+  }
+
+  const startMarker = L.marker(startPt, {
+    icon: createEndpointFlagIcon("start"),
+    interactive: canHover,
+    keyboard: false,
+    zIndexOffset: 200,
+  }).addTo(map);
+
+  const finishMarker = L.marker(endPt, {
+    icon: createEndpointFlagIcon("finish"),
+    interactive: canHover,
+    keyboard: false,
+    zIndexOffset: 200,
+  }).addTo(map);
+
+  if (canHover) {
+    startMarker.bindTooltip("Start", {
+      direction: "top",
+      offset: [12, -24],
+      opacity: 0.95,
+      className: "route-hover-tooltip",
+    });
+    finishMarker.bindTooltip("Finish", {
+      direction: "top",
+      offset: [12, -24],
+      opacity: 0.95,
+      className: "route-hover-tooltip",
+    });
+  }
+
+  created.push(startMarker, finishMarker);
+  return created;
+}
+
+function buildSummaryPhotoHtml(photo, altText, caption) {
+  if (!photo) return "";
+  const safeSrc = escapeSummaryHtml(photo);
+  const safeAlt = escapeSummaryHtml(altText || caption || "Route highlight photo");
+  const safeCaption = caption ? `<figcaption>${escapeSummaryHtml(caption)}</figcaption>` : "";
+
+  return `
+    <figure class="summary-photo">
+      <img src="${safeSrc}" alt="${safeAlt}" loading="lazy">
+      ${safeCaption}
+    </figure>
+  `;
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   const dayCards = Array.from(document.querySelectorAll("details.day-card"));
   if (!dayCards.length) return;
@@ -22,7 +128,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   document.addEventListener("click", (event) => {
-    const link = event.target.closest('a[href^="#day-"]');
+    const link = event.target.closest('a[href^="#day-"], a[href^="#stop-"]');
     if (!link) return;
     const href = link.getAttribute("href");
     if (href && href.length > 1) {
@@ -60,7 +166,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 /**
- * Interactive GPX Route Explorer
+ * Interactive GPX Route Explorer (Multi-Track / Multi-Day)
  * Desktop (>= 768px): 2-column map + docked summary & SVG elevation profile
  * Mobile (< 768px): Map + slide-up bottom sheet with #day-X jump link
  */
@@ -84,30 +190,29 @@ function renderTmbGpxMap(mapElementId, tracks = []) {
   const routeState = new Map();
   const fullBounds = L.latLngBounds();
   const FALLBACK_COLORS = {
-  "day-1": "#0057b8",
-  "day-2": "#e05a1e",
-  "day-3": "#16803c",
-  "day-4": "#c2185b",
-  "day-5": "#d49b00",
-  "day-6": "#4f46e5",
-  "day-7": "#00838f",
-  "day-gear": "#2b303a",
-  "day-midi": "#2b303a",
-};
+    "day-1": "#0057b8",
+    "day-2": "#e05a1e",
+    "day-3": "#16803c",
+    "day-4": "#c2185b",
+    "day-5": "#d49b00",
+    "day-6": "#4f46e5",
+    "day-7": "#00838f",
+    "day-gear": "#2b303a",
+    "day-midi": "#2b303a",
+  };
 
-function resolveTrackColor(track) {
-  if (track.color) return track.color;
-  const el = track.targetId ? document.getElementById(track.targetId) : null;
-  const cssColor = el
-    ? getComputedStyle(el).getPropertyValue("--day-accent").trim()
-    : "";
-  return cssColor || FALLBACK_COLORS[track.targetId] || "#0057b8";
-}
+  function resolveTrackColor(track) {
+    if (track.color) return track.color;
+    const el = track.targetId ? document.getElementById(track.targetId) : null;
+    const cssColor = el
+      ? getComputedStyle(el).getPropertyValue("--day-accent").trim()
+      : "";
+    return cssColor || FALLBACK_COLORS[track.targetId] || "#0057b8";
+  }
 
-// Normalize once so polylines, pills, overview dots, and SVG profiles all share the exact hex
-tracks.forEach((t) => {
-  t.color = resolveTrackColor(t);
-});
+  tracks.forEach((t) => {
+    t.color = resolveTrackColor(t);
+  });
 
   function formatSignedStat(val, fallbackPrefix) {
     const str = String(val ?? "").trim();
@@ -116,16 +221,13 @@ tracks.forEach((t) => {
     return `${fallbackPrefix}${str}`;
   }
 
-  function escapeHtml(val) {
-    const amp = String.fromCharCode(38);
-    return String(val ?? "")
-      .replace(/&/g, `${amp}amp;`)
-      .replace(/</g, `${amp}lt;`)
-      .replace(/>/g, `${amp}gt;`)
-      .replace(/"/g, `${amp}quot;`);
-  }
+  const map = L.map(mapElementId, {
+    scrollWheelZoom: true,
+    minZoom: 8,
+    wheelDebounceTime: 40,
+    wheelPxPerZoomLevel: 80,
+  });
 
-  const map = L.map(mapElementId, { scrollWheelZoom: false, minZoom: 8 });
   L.tileLayer(
     "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
     {
@@ -134,7 +236,10 @@ tracks.forEach((t) => {
     }
   ).addTo(map);
 
-  // Neutral Mont Blanc fallback while GPX files fetch
+  map.scrollWheelZoom.disable();
+  map.on("mouseover", () => map.scrollWheelZoom.enable());
+  map.on("mouseout", () => map.scrollWheelZoom.disable());
+
   map.setView([45.9237, 6.8694], 10);
 
   function fitFullRoute(animate = false) {
@@ -145,7 +250,6 @@ tracks.forEach((t) => {
       const latSpan = ne.lat - sw.lat;
       const lngSpan = ne.lng - sw.lng;
 
-      // Guard against an outlier point pulling the camera far outside the route area
       if (latSpan > 2.5 || lngSpan > 2.5) {
         console.warn("Outlier GPX bounds detected:", fullBounds.toBBoxString());
         map.setView([45.9237, 6.8694], 10, { animate });
@@ -160,7 +264,6 @@ tracks.forEach((t) => {
     }
   }
 
-  // Keep Leaflet tiles synced with container resizes; re-fit once if first paint was 0x0
   new ResizeObserver(() => {
     map.invalidateSize({ pan: false });
     if (!initialFitDone && fullBounds.isValid() && map.getSize().x > 0 && map.getSize().y > 0) {
@@ -169,7 +272,6 @@ tracks.forEach((t) => {
     }
   }).observe(mapEl);
 
-  // Haversine helper (miles) + elevation profile builder from <ele> tags
   function haversineMiles(lat1, lon1, lat2, lon2) {
     const R = 3958.8;
     const toRad = (d) => (d * Math.PI) / 180;
@@ -209,7 +311,7 @@ tracks.forEach((t) => {
         if (eleNode) {
           const eleMeters = parseFloat(eleNode.textContent);
           if (Number.isFinite(eleMeters)) {
-            rawProfile.push([cumMiles, Math.round(eleMeters * 3.28084)]); // feet
+            rawProfile.push([cumMiles, Math.round(eleMeters * 3.28084)]);
           }
         }
       });
@@ -236,12 +338,12 @@ tracks.forEach((t) => {
       <div class="profile-elev-stats" role="group" aria-label="Elevation gain and loss">
         ${
           gainText
-            ? `<span class="profile-pill profile-gain"><span class="profile-pill-label">Gain</span><strong class="profile-pill-value">${escapeHtml(gainText)}</strong></span>`
+            ? `<span class="profile-pill profile-gain"><span class="profile-pill-label">Gain</span><strong class="profile-pill-value">${escapeSummaryHtml(gainText)}</strong></span>`
             : ""
         }
         ${
           lossText
-            ? `<span class="profile-pill profile-loss"><span class="profile-pill-label">Loss</span><strong class="profile-pill-value">${escapeHtml(lossText)}</strong></span>`
+            ? `<span class="profile-pill profile-loss"><span class="profile-pill-label">Loss</span><strong class="profile-pill-value">${escapeSummaryHtml(lossText)}</strong></span>`
             : ""
         }
       </div>
@@ -300,16 +402,18 @@ tracks.forEach((t) => {
       if (!entry || !entry.visibleLine) return;
       const isSelected = track.targetId === selectedId;
       if (!selectedId) {
-        entry.visibleLine.setStyle({ weight: 4, opacity: 0.9 });
+        entry.visibleLine.setStyle({ color: track.color || "#2563eb", weight: 4, opacity: 0.9 });
       } else if (isSelected) {
-        entry.visibleLine.setStyle({ weight: 6, opacity: 1 });
+        entry.visibleLine.setStyle({ color: track.color || "#2563eb", weight: 6, opacity: 1 });
         entry.visibleLine.bringToFront();
       } else {
-        entry.visibleLine.setStyle({ weight: 3, opacity: 0.35 });
+        entry.visibleLine.setStyle({ color: "#9ca3af", weight: 3, opacity: 0.45 });
       }
     });
 
     if (pillsEl) {
+      const hasSelection = Boolean(selectedId);
+      pillsEl.classList.toggle("has-selection", hasSelection);
       pillsEl.querySelectorAll(".pill-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.id === selectedId);
       });
@@ -334,7 +438,7 @@ tracks.forEach((t) => {
               <li>
                 <button type="button" class="overview-item" data-select="${t.targetId}">
                   <div>
-                    <strong>${t.label}${t.title ? `: ${t.title}` : ""}</strong>
+                    <strong>${escapeSummaryHtml(t.label)}${t.title ? `: ${escapeSummaryHtml(t.title)}` : ""}</strong>
                   </div>
                   <span class="dot" style="background:${t.color || "#2563eb"}"></span>
                 </button>
@@ -359,31 +463,47 @@ tracks.forEach((t) => {
           <div>
             <div class="route-badge">
               <span class="swatch" style="background:${track.color || "#2563eb"}"></span>
-              <span>${escapeHtml([track.label, track.variant].filter(Boolean).join(" · "))}</span>
+              <span>${escapeSummaryHtml([track.label, track.variant].filter(Boolean).join(" · "))}</span>
             </div>
-            <h3 class="summary-title">${escapeHtml(track.title || track.label)}</h3>
+            <h3 class="summary-title">${escapeSummaryHtml(track.title || track.label)}</h3>
           </div>
           <button type="button" class="close-btn" id="closeSummaryBtn" aria-label="Close summary">×</button>
         </div>
 
-        <div class="kpi-grid">
+      <div class="kpi-grid">
           ${
             track.movingTime
-              ? `<div class="kpi"><span class="kpi-label">Moving Time</span><span class="kpi-value">${escapeHtml(track.movingTime)}</span></div>`
+              ? `<div class="kpi"><span class="kpi-label">Moving Time</span><span class="kpi-value">${escapeSummaryHtml(track.movingTime)}</span></div>`
               : ""
           }
           ${
             track.totalTime
-              ? `<div class="kpi"><span class="kpi-label">Total Time</span><span class="kpi-value">${escapeHtml(track.totalTime)}</span></div>`
+              ? `<div class="kpi"><span class="kpi-label">Total Time</span><span class="kpi-value">${escapeSummaryHtml(track.totalTime)}</span></div>`
+              : ""
+          }
+          ${
+            track.stay
+              ? `<div class="kpi-stay" style="--stage-accent:${escapeSummaryHtml(track.color || "#1e2421")}">
+                   <div class="kpi-stay-head">
+                     <span class="kpi-label">Night Stay</span>
+                     <span class="kpi-stay-name">${escapeSummaryHtml(track.stay)}</span>
+                   </div>
+                   ${track.stayNote ? `<p class="kpi-stay-note">${escapeSummaryHtml(track.stayNote)}</p>` : ""}
+                 </div>`
               : ""
           }
         </div>
 
         ${buildElevationSvg(state.profile, track.color || "#2563eb", track)}
-        ${track.hook ? `<p class="summary-hook">${escapeHtml(track.hook)}</p>` : ""}
+        ${buildSummaryPhotoHtml(
+          track.photo,
+          track.photoAlt || `${track.label} ${track.title || ""}`.trim(),
+          track.photoCaption
+        )}
+        ${track.hook ? `<p class="summary-hook">${escapeSummaryHtml(track.hook)}</p>` : ""}
       </div>
 
-      <a class="jump-btn" href="#${track.targetId}" id="jumpToDayLink">Read ${escapeHtml(track.label)} Entry ↓</a>
+      <a class="jump-btn" href="#${track.targetId}" id="jumpToDayLink">Read ${escapeSummaryHtml(track.label)} Entry ↓</a>
     `;
 
     summaryPanel.classList.add("is-open");
@@ -419,14 +539,13 @@ tracks.forEach((t) => {
     if (e.key === "Escape" && selectedId) clearSelection();
   });
 
-  // Build horizontal stage pills
   if (pillsEl) {
     pillsEl.innerHTML = tracks
       .map(
         (t) => `
         <button type="button" class="pill-btn" data-id="${t.targetId}">
           <span class="dot" style="background:${t.color || "#2563eb"}"></span>
-          ${escapeHtml(t.label)}
+          ${escapeSummaryHtml(t.label)}
         </button>`
       )
       .join("");
@@ -436,11 +555,10 @@ tracks.forEach((t) => {
     });
   }
 
-  // Load all GPX files first, then fit the full loop ONCE deterministically
   Promise.allSettled(
     tracks.map(async (track) => {
       if (!track.gpxUrl) return;
-      routeState.set(track.targetId, { visibleLine: null, bounds: null, profile: [] });
+      routeState.set(track.targetId, { visibleLine: null, bounds: null, profile: [], segments: [] });
 
       const response = await fetch(track.gpxUrl, { cache: "no-store" });
       if (!response.ok) throw new Error(`HTTP ${response.status} for ${track.gpxUrl}`);
@@ -456,7 +574,6 @@ tracks.forEach((t) => {
         lineJoin: "round",
       }).addTo(map);
 
-      // Wide invisible hit buffer for easy mobile tapping
       const hitLine = L.polyline(segments, {
         color: track.color || "#2563eb",
         weight: 22,
@@ -472,7 +589,7 @@ tracks.forEach((t) => {
       const hoverLabel = track.title ? `${track.label}: ${track.title}` : track.label;
 
       if (canHover()) {
-        hitLine.bindTooltip(escapeHtml(hoverLabel), {
+        hitLine.bindTooltip(escapeSummaryHtml(hoverLabel), {
           sticky: true,
           direction: "top",
           opacity: 0.95,
@@ -496,13 +613,24 @@ tracks.forEach((t) => {
         fullBounds.extend(layerBounds);
       }
 
-      routeState.set(track.targetId, { visibleLine, bounds: layerBounds, profile });
+      routeState.set(track.targetId, { visibleLine, bounds: layerBounds, profile, segments });
       if (selectedId === track.targetId) renderSummary();
     })
   ).then((results) => {
     const failed = results.filter((r) => r.status === "rejected");
     if (failed.length) {
       console.warn("Some GPX tracks failed to load:", failed.map((f) => f.reason));
+    }
+
+    const loadedSegments = tracks
+      .map((t) => routeState.get(t.targetId)?.segments)
+      .filter((segs) => Array.isArray(segs) && segs.length);
+
+    if (loadedSegments.length) {
+      const startPt = loadedSegments[0][0][0];
+      const lastTrackSegs = loadedSegments[loadedSegments.length - 1];
+      const endPt = lastTrackSegs[lastTrackSegs.length - 1].slice(-1)[0];
+      addStartFinishMarkers(map, [[startPt], [endPt]], canHover());
     }
 
     requestAnimationFrame(() => {
@@ -518,6 +646,391 @@ tracks.forEach((t) => {
   renderSummary();
 }
 
+/**
+ * Single-GPX Route + Declarative HTML Highlight Markers
+ * Reads `data-gpx` on #top-map and `data-lat` / `data-lng` on `[id][data-lat][data-lng]`.
+ * Displays single-line `lat, lng` coordinates with one-click Copy and greys out unselected stops.
+ */
+document.addEventListener("DOMContentLoaded", () => {
+  const explorer = document.getElementById("top-map");
+  const gpxUrl = explorer?.dataset.gpx;
+  const mapEl = document.getElementById("route-map") || document.getElementById("tmb-map");
+  if (!explorer || !gpxUrl || !mapEl || typeof L === "undefined") return;
+
+  const pillsEl = document.getElementById("stagePills");
+  const summaryPanel = document.getElementById("summaryPanel");
+  const routeColor = explorer.dataset.routeColor || "#2b303a";
+  const isDesktop = () => window.matchMedia("(min-width: 768px)").matches;
+  const canHover = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  const DEFAULT_PALETTE = [
+    "#0057b8",
+    "#e05a1e",
+    "#16803c",
+    "#c2185b",
+    "#d49b00",
+    "#4f46e5",
+    "#00838f",
+  ];
+
+  let selectedId = null;
+  let routeBounds = null;
+  let routePolyline = null;
+  let initialFitDone = false;
+  const allBounds = L.latLngBounds();
+
+  const map = L.map(mapEl, {
+    scrollWheelZoom: true,
+    minZoom: 8,
+    wheelDebounceTime: 40,
+    wheelPxPerZoomLevel: 80,
+  });
+
+  L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+    {
+      maxZoom: 18,
+      attribution: "Tiles © Esri",
+    }
+  ).addTo(map);
+
+  map.scrollWheelZoom.disable();
+  map.on("mouseover", () => map.scrollWheelZoom.enable());
+  map.on("mouseout", () => map.scrollWheelZoom.disable());
+
+  const highlightTargets = Array.from(
+    document.querySelectorAll("[id][data-lat][data-lng]")
+  );
+  const sections = highlightTargets.length
+    ? highlightTargets
+    : Array.from(
+        document.querySelectorAll("section.day-section[id], section.gear-section[id]")
+      );
+
+  const stops = sections
+    .map((sec, idx) => {
+      const lat = parseFloat(sec.dataset.lat);
+      const lng = parseFloat(sec.dataset.lng);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+
+      const cssColor = getComputedStyle(sec).getPropertyValue("--day-accent").trim();
+      const color = cssColor || DEFAULT_PALETTE[idx % DEFAULT_PALETTE.length];
+      const kicker = sec.querySelector(".day-kicker")?.textContent?.trim() || `Stop ${idx + 1}`;
+      const title =
+        sec.dataset.label ||
+        sec.querySelector(".day-title, h2")?.textContent?.trim() ||
+        kicker;
+      const hook = sec.dataset.hook || "";
+      const elevation = sec.dataset.elevation || "";
+      const photo = sec.dataset.photo || "";
+      const photoCaption = sec.dataset.photoCaption || "";
+      const photoAlt = sec.dataset.photoAlt || "";
+
+      return {
+        targetId: sec.id,
+        label: title,
+        kicker,
+        title,
+        hook,
+        elevation,
+        photo,
+        photoCaption,
+        photoAlt,
+        color,
+        coords: [lat, lng],
+        marker: null,
+      };
+    })
+    .filter(Boolean);
+
+  function fitOverview(animate = false) {
+    map.invalidateSize({ pan: false });
+    const targetBounds = routeBounds?.isValid() ? routeBounds : allBounds;
+    if (targetBounds.isValid()) {
+      map.fitBounds(targetBounds, { padding: [24, 24], maxZoom: 15, animate });
+    }
+  }
+
+  new ResizeObserver(() => {
+    map.invalidateSize({ pan: false });
+    if (!initialFitDone && allBounds.isValid() && map.getSize().x > 0 && map.getSize().y > 0) {
+      initialFitDone = true;
+      fitOverview(false);
+    }
+  }).observe(mapEl);
+
+  stops.forEach((stop, idx) => {
+    allBounds.extend(stop.coords);
+
+    const marker = L.circleMarker(stop.coords, {
+      radius: 8,
+      fillColor: stop.color,
+      color: "#ffffff",
+      weight: 2.5,
+      opacity: 1,
+      fillOpacity: 1,
+    }).addTo(map);
+
+    if (canHover()) {
+      marker.bindTooltip(escapeSummaryHtml(`${idx + 1}. ${stop.label}`), {
+        direction: "top",
+        offset: [0, -6],
+        opacity: 0.95,
+        className: "route-hover-tooltip",
+      });
+    }
+
+    marker.on("click", (e) => {
+      L.DomEvent.stopPropagation(e);
+      selectStop(stop.targetId);
+    });
+
+    stop.marker = marker;
+  });
+
+  function updateMapStyles() {
+    stops.forEach((stop) => {
+      if (!stop.marker) return;
+      const isSelected = stop.targetId === selectedId;
+      if (!selectedId) {
+        stop.marker.setStyle({
+          radius: 8,
+          fillColor: stop.color,
+          color: "#ffffff",
+          weight: 2.5,
+          opacity: 1,
+          fillOpacity: 1,
+        });
+      } else if (isSelected) {
+        stop.marker.setStyle({
+          radius: 11,
+          fillColor: stop.color,
+          color: "#ffffff",
+          weight: 3.5,
+          opacity: 1,
+          fillOpacity: 1,
+        });
+        stop.marker.bringToFront();
+      } else {
+        stop.marker.setStyle({
+          radius: 7,
+          fillColor: "#9ca3af",
+          color: "#f3f4f6",
+          weight: 2,
+          opacity: 0.8,
+          fillOpacity: 0.65,
+        });
+      }
+    });
+
+    if (routePolyline) {
+      routePolyline.setStyle(
+        selectedId
+          ? { color: "#6b7280", opacity: 0.45 }
+          : { color: routeColor, opacity: 0.85 }
+      );
+    }
+
+    if (pillsEl) {
+      const hasSelection = Boolean(selectedId);
+      pillsEl.classList.toggle("has-selection", hasSelection);
+      pillsEl.querySelectorAll(".pill-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.id === selectedId);
+      });
+    }
+  }
+
+  function renderSummary() {
+    if (!summaryPanel) return;
+    const stop = stops.find((s) => s.targetId === selectedId);
+
+    if (!stop) {
+      summaryPanel.classList.remove("is-open");
+      summaryPanel.innerHTML = `
+        <div>
+          <div class="sheet-handle"></div>
+          <h3 class="summary-title">Route Highlights</h3>
+          <p class="summary-hook">Click any pin on the map or pick a highlight below to inspect details.</p>
+          <ul class="overview-list">
+            ${stops
+              .map(
+                (s) => `
+              <li>
+                <button type="button" class="overview-item" data-select="${s.targetId}">
+                  <div>
+                    <strong>${escapeSummaryHtml(s.label)}</strong>
+                  </div>
+                  <span class="dot" style="background:${s.color}"></span>
+                </button>
+              </li>`
+              )
+              .join("")}
+          </ul>
+        </div>
+      `;
+      summaryPanel.querySelectorAll("[data-select]").forEach((btn) => {
+        btn.addEventListener("click", () => selectStop(btn.dataset.select));
+      });
+      return;
+    }
+
+    const coordsText = `${stop.coords[0].toFixed(5)}, ${stop.coords[1].toFixed(5)}`;
+
+    summaryPanel.innerHTML = `
+      <div>
+        <div class="sheet-handle"></div>
+        <div class="summary-header">
+          <div>
+            <div class="route-badge">
+              <span class="swatch" style="background:${stop.color}"></span>
+              <span>${escapeSummaryHtml(stop.kicker)}</span>
+            </div>
+            <h3 class="summary-title">${escapeSummaryHtml(stop.title)}</h3>
+          </div>
+          <button type="button" class="close-btn" id="closeSummaryBtn" aria-label="Close summary">×</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi kpi-coords">
+            <span class="kpi-label">Coords</span>
+            <code class="kpi-value coords-text" id="stopCoordsText">${coordsText}</code>
+            <button type="button" class="copy-coords-btn" id="copyCoordsBtn" data-coords="${coordsText}" aria-label="Copy coordinates">Copy</button>
+          </div>
+          ${
+            stop.elevation
+              ? `<div class="kpi"><span class="kpi-label">Elevation</span><span class="kpi-value">${escapeSummaryHtml(stop.elevation)}</span></div>`
+              : ""
+          }
+        </div>
+
+        ${buildSummaryPhotoHtml(stop.photo, stop.photoAlt || stop.title, stop.photoCaption)}
+        ${stop.hook ? `<p class="summary-hook">${escapeSummaryHtml(stop.hook)}</p>` : ""}
+      </div>
+
+      <a class="jump-btn" href="#${stop.targetId}" id="jumpToStopLink">Read ${escapeSummaryHtml(stop.label)} Entry ↓</a>
+    `;
+
+    summaryPanel.classList.add("is-open");
+
+    const copyBtn = document.getElementById("copyCoordsBtn");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", async () => {
+        const text = copyBtn.dataset.coords || "";
+        try {
+          await navigator.clipboard.writeText(text);
+          copyBtn.textContent = "Copied";
+          copyBtn.classList.add("is-copied");
+          setTimeout(() => {
+            copyBtn.textContent = "Copy";
+            copyBtn.classList.remove("is-copied");
+          }, 1500);
+        } catch {
+          const range = document.createRange();
+          const codeEl = document.getElementById("stopCoordsText");
+          if (codeEl) {
+            range.selectNodeContents(codeEl);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+          }
+        }
+      });
+    }
+
+    document.getElementById("closeSummaryBtn").addEventListener("click", clearSelection);
+    document.getElementById("jumpToStopLink").addEventListener("click", () => {
+      if (!isDesktop()) {
+        summaryPanel.classList.remove("is-open");
+      }
+    });
+  }
+
+  function selectStop(targetId) {
+    selectedId = targetId;
+    updateMapStyles();
+    renderSummary();
+
+    const stop = stops.find((s) => s.targetId === targetId);
+    if (stop) {
+      map.setView(stop.coords, Math.max(map.getZoom(), 15), { animate: true });
+    }
+  }
+
+  function clearSelection() {
+    selectedId = null;
+    updateMapStyles();
+    renderSummary();
+    fitOverview(true);
+  }
+
+  map.on("click", clearSelection);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && selectedId) clearSelection();
+  });
+
+  if (pillsEl) {
+    pillsEl.innerHTML = stops
+      .map(
+        (s) => `
+        <button type="button" class="pill-btn" data-id="${s.targetId}">
+          <span class="dot" style="background:${s.color}"></span>
+          ${escapeSummaryHtml(s.label)}
+        </button>`
+      )
+      .join("");
+
+    pillsEl.querySelectorAll(".pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => selectStop(btn.dataset.id));
+    });
+  }
+
+  fetch(gpxUrl, { cache: "no-store" })
+    .then((res) => {
+      if (!res.ok) throw new Error(`HTTP ${res.status} for ${gpxUrl}`);
+      return res.text();
+    })
+    .then((xmlText) => {
+      const doc = new DOMParser().parseFromString(xmlText, "application/xml");
+      const segments = [];
+      doc.querySelectorAll("trkseg").forEach((seg) => {
+        const coords = [];
+        seg.querySelectorAll("trkpt").forEach((pt) => {
+          const lat = parseFloat(pt.getAttribute("lat"));
+          const lon = parseFloat(pt.getAttribute("lon"));
+          if (Number.isFinite(lat) && Number.isFinite(lon)) coords.push([lat, lon]);
+        });
+        if (coords.length) segments.push(coords);
+      });
+
+      if (segments.length) {
+        routePolyline = L.polyline(segments, {
+          color: routeColor,
+          weight: 4,
+          opacity: 0.85,
+          lineJoin: "round",
+        }).addTo(map);
+
+        routePolyline.bringToBack();
+        addStartFinishMarkers(map, segments, canHover());
+
+        routeBounds = routePolyline.getBounds();
+        if (routeBounds.isValid()) allBounds.extend(routeBounds);
+      }
+    })
+    .catch((err) => console.warn("Could not load route GPX:", err))
+    .finally(() => {
+      requestAnimationFrame(() => {
+        map.invalidateSize({ pan: false });
+        if (!selectedId && allBounds.isValid()) {
+          initialFitDone = true;
+          fitOverview(false);
+        }
+      });
+    });
+
+  renderSummary();
+});
+
 (() => {
   const mapSection = document.getElementById("top-map");
   const strip = document.getElementById("stageStrip");
@@ -526,19 +1039,25 @@ tracks.forEach((t) => {
   const prevLink = document.getElementById("stagePrevLink");
   const nextLink = document.getElementById("stageNextLink");
   const floatingBtn = document.getElementById("floatingMapBtn");
-  const sections = Array.from(
-  document.querySelectorAll("section.day-section[id], section.gear-section[id]")
-);
+  const highlightTargets = Array.from(
+    document.querySelectorAll("[id][data-lat][data-lng]")
+  );
+  const sections = highlightTargets.length
+    ? highlightTargets
+    : Array.from(
+        document.querySelectorAll("section.day-section[id], section.gear-section[id]")
+      );
 
-  if (!mapSection || !strip || !sections.length) return;
+  if (!mapSection || !strip) return;
 
-  const anchorOffset = 96; // matches scroll-margin-top clearance
+  const anchorOffset = 96;
   let rafId = null;
 
-  const getStageLabel = (section) => {
-    const kicker = section.querySelector(".day-kicker")?.textContent?.trim();
-    const heading = section.querySelector(".day-title, h2, h3")?.textContent?.trim();
-    return kicker || heading || section.id;
+  const getStageLabel = (el) => {
+    const dataLabel = el.dataset?.label?.trim();
+    const kicker = el.querySelector(".day-kicker")?.textContent?.trim();
+    const heading = el.querySelector(".day-title, h2, h3")?.textContent?.trim();
+    return dataLabel || kicker || heading || el.id;
   };
 
   const setNavLink = (link, targetSection, prefix) => {
@@ -558,15 +1077,17 @@ tracks.forEach((t) => {
   const update = () => {
     rafId = null;
 
-    const pastMap = mapSection.getBoundingClientRect().bottom < 0;
+    const rect = mapSection.getBoundingClientRect();
+    const pastMap = rect.bottom < 0 && rect.height > 0;
     strip.hidden = !pastMap;
     strip.classList.toggle("is-visible", pastMap);
 
     if (floatingBtn) {
-      floatingBtn.classList.toggle("is-visible", pastMap && strip.offsetHeight === 0);
+      const stripHidden = strip.hidden || strip.getBoundingClientRect().height === 0;
+      floatingBtn.classList.toggle("is-visible", pastMap && stripHidden);
     }
 
-    if (!pastMap) return;
+    if (!pastMap || !sections.length) return;
 
     let currentIndex = 0;
     for (let i = 0; i < sections.length; i += 1) {
@@ -594,6 +1115,5 @@ tracks.forEach((t) => {
 
   window.addEventListener("scroll", scheduleUpdate, { passive: true });
   window.addEventListener("resize", scheduleUpdate, { passive: true });
-  document.addEventListener("DOMContentLoaded", update);
   update();
 })();

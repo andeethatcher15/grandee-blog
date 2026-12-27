@@ -4,32 +4,71 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GrAndee Blog</title>
+  <link rel="icon" type="image/png" href="images/grandee.png">
   <link rel="stylesheet" href="style.css">
   <script src="code.js" defer></script>
 </head>
 <body>
 
-  <header>
-    <h1><a href="index.html">GrAndee Blog</a></h1>
-    <p>Adventures.</p>
+  <header class="site-header">
+    <a href="index.html" class="brand-link">
+      <img src="images/grandee.png" alt="GrAndee" class="brand-logo">
+      <span class="site-title">GrAndee Blog</span>
+    </a>
   </header>
 
-  <main>
-    <h2>Recent Posts</h2>
-    
-    <article class="post-preview">
-      <span class="date">September 11, 2026</span>
-      <h3><a href="posts/tmb.html">Tour Du Mont Blanc</a></h3>
-	<h3><a href="posts/tmb-map.html">Tour du Mont Blanc — Six-Day Fast-Pack</a></h3>
-      <p>6 day tour circumnavigating Mont Blanc</p>
-    </article>
+  <main class="home-main">
+    <section class="home-intro" aria-label="Journal introduction">
+      <p class="site-tagline">Personal mountain logs, GPX tracks, and memory-first trip reports.</p>
+    </section>
 
-    <!-- Copy and paste the <article> block above whenever you add a new post -->
+    <section class="recent-posts" aria-labelledby="recent-posts-heading">
+      <div class="section-heading-row">
+        <h2 id="recent-posts-heading">Recent Posts</h2>
+        <span class="post-count">2 logs</span>
+      </div>
 
+      <div class="posts-list">
+        <article class="post-preview">
+          <a href="posts/alps/tmb.html" class="post-card-link">
+            <div class="post-card-body">
+              <div class="post-kicker">
+                <span class="day-dot" aria-hidden="true"></span>
+                <span>Alps • Multi-Day Trek • </span>
+                <span class="date">September 11–20, 2025</span>
+              </div>
+              <h3>Tour du Mont Blanc</h3>
+              <p>7-day counter-clockwise loop linking France, Italy, and Switzerland across every variant.</p>
+              <div class="post-meta">110.9 mi • +41.3K ft • 7 days</div>
+            </div>
+            <span class="post-arrow" aria-hidden="true">→</span>
+          </a>
+        </article>
+
+        <article class="post-preview">
+          <a href="posts/kanab/wave.html" class="post-card-link">
+            <div class="post-card-body">
+              <div class="post-kicker">
+                <span class="day-dot" aria-hidden="true"></span>
+                <span>Kanab Area • Day Hike • </span>
+                <span class="date">December 23, 2026</span>
+              </div>
+              <h3>The Wave</h3>
+              <p>December lottery permit, 5°F windchill, and a loop across sandstone bowls, arches, and ridgelines.</p>
+              <div class="post-meta">~14 mi • +3.5K ft • 6.75 hrs</div>
+            </div>
+            <span class="post-arrow" aria-hidden="true">→</span>
+          </a>
+        </article>
+      </div>
+    </section>
   </main>
 
   <footer>
-    <p>&copy; 2026 GrAndee Blog</p>
+    <div class="footer-brand">
+      <img src="images/grandee.png" alt="GrAndee emblem" class="footer-logo">
+      <span>© 2026 GrAndee Blog</span>
+    </div>
   </footer>
 
 </body>

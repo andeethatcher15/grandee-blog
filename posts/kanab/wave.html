@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Wave | GrAndee Blog</title>
+  <link rel="icon" type="image/png" href="../../images/grandee.png">
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script src="../../code.js" defer></script>
+</head>
+<body>
+<div class="stage-strip" id="stageStrip" aria-live="polite" hidden>
+    <div class="stage-strip-current">
+      <span class="stage-strip-dot" id="stageStripDot" aria-hidden="true"></span>
+      <span id="stageStripLabel">Route</span>
+    </div>
+    <div class="stage-strip-actions">
+      <a href="#top-map" class="stage-strip-map">↑ Map</a>
+    </div>
+  </div>
+
+  <a href="#top-map" class="floating-map-btn" id="floatingMapBtn" aria-label="Back to map">↑ Map</a>
+
+  <header>
+  <a href="../index.html" class="brand-link">
+    <img src="../../images/grandee.png" alt="GrAndee" class="brand-logo">
+  </a>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../index.html">Home</a>
+      <span aria-hidden="true">/</span>
+      <!--<a href="../../kanab_area.html">Kanab Area</a> 
+      <span aria-hidden="true">/</span> -->
+      <span aria-current="page">The Wave</span>
+    </nav>
+  </header>
+
+  <main>
+    <article>
+      <span class="date">December 23, 2026</span>
+      <h1>The Wave</h1>
+
+      <div class="summary-box">
+        <h3>Trip Overview</h3>
+        <p>A single-day permit loop through The Wave bowl, eastern and western sandstone ridges, and the faint approach
+          toward High Heel Arch. Cold temperatures and short daylight left a list of unfinished side features for the next draw.</p>
+
+        <ul class="trip-stats">
+          <li><strong>Trailhead:</strong> Wirepass</li>
+          <li><strong>Date:</strong> December 23, 2026 • low sun angle, cold temps</li>
+          <li><strong>Stats:</strong> ~14 miles, +3.5K ft gain, 6.75 hours total time</li>
+          <li><strong>Weather:</strong> Bluebird day, ~24°F (feels ~5°F)</li>
+          <li><strong>Conditions:</strong> Snow-dusted on eastern loop</li>
+        </ul>
+      </div>
+
+      <!-- Declarative map config: points to the single GPX track -->
+      <section
+        class="route-explorer"
+        id="top-map"
+        aria-label="Interactive Route Map"
+        data-gpx="../../gpx/kanab/wave.gpx"
+        data-route-color="#2b303a"
+      >
+        <div class="explorer-grid">
+          <div class="map-stage">
+            <div id="tmb-map" class="tmb-map"></div>
+          </div>
+          <div class="stage-pills" id="stagePills" role="toolbar" aria-label="Route highlights"></div>
+          <aside class="summary-panel" id="summaryPanel" aria-live="polite"></aside>
+        </div>
+      </section>
+
+      <section class="day-section day-3">
+        <header class="day-header">
+          <div class="day-header-main">
+            <span class="day-kicker"><span class="day-dot" aria-hidden="true"></span>Kanab Area • The Wave</span>
+          </div>
+          <div class="day-kicker">
+            <span class="day-stats">~14 mi • +3.5K ft </span>
+          </div>
+        </header>
+
+        <div class="day-content">
+          <p id="wave-permits">
+            There are no shortcuts to getting permits for The Wave. After 20 unsuccessful applications in various capacities,
+            we put in for a December 23rd permit and Greg finally won. Turning down the lottery was never really on the table, so we gladly accepted.
+          </p>
+
+          <p id="wave-start">
+            December brings its own weather hardship. We got a "warm" 24°F with a shifting wind that made it feel
+            closer to 5°F. We left Wire Pass Trailhead at 9:00 AM with our highlights pinned, an absurd number of layers,
+            and minimal water and snacks. That gave us roughly eight hours of daylight.
+          </p>
+
+          <figure class="photo-tall" id="wave-photo-start">
+            <img src="../../images/wave/wire_pass_start.jpg" alt="Bundle-up layers at the Wire Pass trailhead in December">
+            <figcaption>9:00 AM layers before leaving the car in 5°F windchill</figcaption>
+          </figure>
+
+          <h3 id="wave-morning">Morning Exploration & The Main Event</h3>
+          <p id="wave-west-morning">
+            We had read that 11:00 AM is prime time for The Wave proper, so we spent the morning wandering the western side,
+              hitting a waterhole and what we dubbed "Bird Rock."
+          </p>
+
+          <div class="photo-grid" id="wave-photo-west-morning">
+            <figure>
+              <img src="../../images/kanab/wave/1-waterhole_eastside.jpg" alt="Desert waterhole on the west side">
+              <figcaption>West-side waterhole</figcaption>
+            </figure>
+            <figure>
+              <img src="../../images/kanab/wave/2-bird_rock.JPG" alt="Dubbed 'Bird Rock' on the west side">
+              <figcaption>Dubbed 'Bird Rock'</figcaption>
+            </figure>
+          </div>
+          <p>
+          Once the clock caught up with us, we dropped toward the main bowl and started with the
+            <strong
+              id="stop-1"
+              style="--day-accent: #0057b8;"
+              data-lat="36.99742"
+              data-lng="-112.00561"
+              data-label="The Mini Wave"
+              data-photo="../../images/kanab/wave/3-mini_wave.jpg"
+              data-hook="Compact sandstone fins and stripes just ahead of The Wave bowl; good warm-up for framing."
+            >Mini Wave</strong>, a small pocket of swirling reds and yellows tucked northeast of The Wave. Easy detour and well worth it before the hordes of people settle in.
+
+          </p>
+          <div class="photo-grid" id="mini-wave-photo">
+            <figure>
+              <img src="../../images/kanab/wave/3-mini_wave.jpg" alt="Mini Wave with morning light">
+              <figcaption>Mini Wave landmark</figcaption>
+            </figure>
+            <figure>
+              <img src="../../images/kanab/wave/4-mini_wave_above.jpg" alt="Mini Wave from the rock cropping to the south">
+              <figcaption>Mini Wave from the rock cropping to the south which we had already scouted from the rim</figcaption>
+            </figure>
+          </div>
+
+          <p id="wave-proper">
+            From there, we walked over to
+            <strong
+              id="stop-2"
+              style="--day-accent: #0057b8;"
+              data-lat="36.99576"
+              data-lng="-112.00606"
+              data-label="The Wave"
+              data-photo="../../images/kanab/wave/5-wave_proper.jpg"
+              data-hook="Sweeping cross-bedded sandstone bowl at the core of Coyote Buttes North; best once direct light clears the rim."
+            >The Wave</strong>! Lighting was nearly ideal, if a touch dark on one side. We took far too many photos, climbed
+            the hills north of the bowl to shoot the Mini Wave from above, then circled back for another round.
+          </p>
+
+          <div class="photo-grid" id="wave-proper-photo">
+            <figure class="photo-tall" id="wave-photo-proper">
+              <img src="../../images/kanab/wave/5-wave_proper.jpg" alt="Main event at near peak morning light">
+              <figcaption>Main event at near peak morning light</figcaption>
+            </figure>
+            <figure class="photo-tall" id="wave-photo-proper">
+              <img src="../../images/kanab/wave/5_1-wave_proper.jpg" alt="Main event at near peak morning light">
+              <figcaption>Main event at near peak morning light</figcaption>
+            </figure>
+          </div>
+
+          <h3 id="wave-ridge">Ridge Line, Arches & East Loop</h3>
+          <p id="wave-second-wave">
+          Past The Wave, a waterhole sits right beneath Top Rock Arch. Constant shade and wind finally caught up with us
+            there, and we nearly bailed, but kept pressing toward the <strong>Second Wave</strong>. It is not much on its own,
+            just a useful marker for the climb up to the ridge. This got our blood moving! Straightforward ascent,
+            crux is a short crack move halfway up, never harder than Class 2+ or 3-.
+          </p>
+
+          <p id="wave-top-rock-arch">
+            Once on top, we headed north and stood inside
+            <strong
+              id="stop-3"
+              style="--day-accent: #0057b8;"
+              data-lat="36.99367"
+              data-lng="-112.00510"
+              data-label="Top Rock Arch"
+              data-photo="../../images/kanab/wave/7-top_rock_top.jpg"
+              data-hook="Rim-level sandstone arch above The Wave; quick side stop for elevation and framing."
+            >Top Rock Arch</strong>—freezing, windy, and worth the climb.
+          </p>
+          <div class="photo-grid" id="top-rock-photo">
+            <figure>
+              <img src="../../images/kanab/wave/6-top_rock_below.jpg" alt="Waterhole below Top Rock Arch">
+              <figcaption>Waterhole below Top Rock Arch</figcaption>
+            </figure>
+            <figure>
+              <img src="../../images/kanab/wave/7-top_rock_top.jpg" alt="Top Rock Arch from the ridge">
+              <figcaption>Top Rock Arch from the ridge</figcaption>
+            </figure>
+          </div>
+            <p>
+            After waving at hikers below, we turned south and hiked to the sandstone 
+            <strong
+              id="stop-4"
+              style="--day-accent: #0057b8;"
+              data-lat="36.99201"
+              data-lng="-112.00578"
+              data-label="The Alcove"
+              data-photo="../../images/kanab/wave/9-alcove.jpg"
+              data-hook="Recessed sandstone amphitheater near The Wave; softer banding and shelter from crosswinds.."
+            >Alcove</strong>. It is a wide, wind-carved bowl with a sandhill in the center, and we spent far too much time
+              chasing angles and framing shots.
+            </p>
+            <div class="photo-grid" id="alcove-photo">
+            <figure>
+              <img src="../../images/kanab/wave/8-alcove_far.jpg" alt="Alcove from further back">
+              <figcaption>Alcove from further back</figcaption>
+            </figure>
+            <figure>
+              <img src="../../images/kanab/wave/9-alcove.jpg" alt="Alcove at an angle that makes it look like an arch">
+              <figcaption>Alcove at an angle that makes it look like an eyeball</figcaption>
+            </figure>
+          </div>
+          <p>
+          Slightly south-east, an easy friction walk upward to rolling hills brings you to 
+            <strong
+              id="stop-5"
+              style="--day-accent: #0057b8;"
+              data-lat="36.99104"
+              data-lng="-112.00555"
+              data-label="Melody Arch"
+              data-photo="../../images/kanab/wave/10-melody_arch.jpg"
+              data-hook="A double arch on the eastern side of the bowl, framing red sandstone to the east."
+            >Melody Arch</strong>! It turned out to be a double arch, an excellent better payoff than our notes let on, so we poked
+              around the outcrop to see if anything else was hiding.
+          </p>
+
+          <figure class="photo-tall" id="melody-arch">
+            <img src="../../images/kanab/wave/10-melody_arch.jpg" alt="Melody Arch">
+            <figcaption>Melody Arch</figcaption>
+          </figure>
+
+          <p id="wave-east-loop">
+           From Melody Arch, we worked around the eastern loop toward
+
+              <strong
+                id="stop-6"
+                style="--day-accent: #0057b8;"
+                data-lat="36.98959"
+                data-lng="-112.00195"
+                data-label="Hamburger Rock"
+                data-photo="../../images/kanab/wave/11-hamburger.jpg"
+                data-hook="Stacked sandstone outcrop on the eastern side that looks like a hamburger."
+              >Hamburger Rock</strong>,which looks like a hamburger. We used telephoto shots rather than testing a
+              sketchy traverse on fresh snow. To the far east of Hamburger Rock are <strong>North and South Teepees</strong> -saved for another trip.
+          </p>
+
+          <div class="photo-grid" id="wave-photo-east-loop">
+            <figure>
+              <img src="../../images/kanab/wave/11-hamburger.jpg" alt="Telephoto shot of Hamburger Rock dusted with snow">
+              <figcaption>Hamburger Rock zoomed in across fresh snow</figcaption>
+            </figure>
+            <figure>
+              <img src="../../images/kanab/wave/12-Teepees.jpg" alt="North and South Teepees seen from across the basin">
+              <figcaption>North and South Teepees seen across the basin</figcaption>
+            </figure>
+          </div>
+
+          <h3 id="wave-midday">Midday Check-In, Boneyard & The Wash</h3>
+          <p id="wave-midday-check">
+            By midday, we finished our eastern loop and went back through the Mini Wave and The Wave to see if the afternoon light made the colors pop more. 
+            To our dismay, the light had already soured.
+          </p>
+
+          <p id="wave-boneyard">
+            Starting our western loop of the bowl, we found a set of small <strong>dinosaur tracks</strong> before continuing into the
+            <strong
+              id="stop-7"
+              style="--day-accent: #0057b8;"
+              data-lat="36.99551"
+              data-lng="-112.01221"
+              data-label="Boneyard"
+              data-photo="../../images/kanab/wave/14-boneyard.jpg"
+              data-hook="Weathered sandstone ribs and bone-like ridges on the western loop."
+            >Boneyard</strong>, which feels straight out of <em>The Lion King</em> except the bones are sculpted
+            sandstone. The colors here were magnificent but a bit muted for the hour. 
+             Climbing slightly higher on the ridge turned up cleaner wind-carved bone features. 
+             On the way out, we spotted a canyon to the north, assumed it would run as a wash,
+            and sent it anyway. Zero stemming required, easy fun.
+          </p>
+
+          <div class="photo-grid" id="wave-photo-boneyard">
+            <figure>
+              <img src="../../images/kanab/wave/13-dino.JPG" alt="Fossilized dinosaur footprints pressed into sandstone">
+              <figcaption>Tracks along the west detour</figcaption>
+            </figure>
+            <figure>
+              <img src="../../images/kanab/wave/14-boneyard.jpg" alt="Wind-sculpted sandstone ridges in the Boneyard">
+              <figcaption>Lion King energy in the Boneyard</figcaption>
+            </figure>
+          </div>
+
+          <h3 id="wave-exit">Waning Light & The Hike Out</h3>
+          <p id="wave-high-heel">
+          After the western loop, we did a quick check-in at the Mini Wave and The Wave that confirmed the light was not
+            bouncing back, so we started heading back and decided to hike the western arches closer to the trailhead. We made
+            it to
+            <strong
+              id="stop-8"
+              style="--day-accent: #0057b8;"
+              data-lat="37.01036"
+              data-lng="-112.01648"
+              data-label="High-Heel Arch"
+              data-photo="../../images/kanab/wave/15-high_heel.jpg"
+              data-hook="Outside the permit area on a faint trail; double arch shaped like a high-heel."
+            >High Heel Arch</strong>. A double arch off the permit line on a faint approach. The trail was manageable, though annoying enough to make us call it on the final two
+            arches.
+          </p>
+
+          <figure id="wave-photo-high-heel">
+            <img src="../../images/kanab/wave/15-high_heel.jpg" alt="High Heel Arch in low afternoon light">
+            <figcaption>High Heel Arch before calling the remaining two arches</figcaption>
+          </figure>
+
+          <p id="wave-finish">
+            We were back at the car by 4:30 PM with plenty of daylight to spare. The Wave trail is wilder than its popularity suggests and makes for solid exploration.
+            December was an excellent choice and would have been great if our temps were a bit higher. We left plenty on the table, and, pending the lottery, plan 
+            to mop up the remaining highlights and maybe find our own!
+          </p>
+        </div>
+      </section>
+    </article>
+  </main>
+
+<footer>
+  <div class="footer-brand">
+    <img src="../../images/grandee.png" alt="GrAndee emblem" class="footer-logo">
+    <span>GrAndee Blog</span>
+  </div>
+</footer>
+</body>
+</html>

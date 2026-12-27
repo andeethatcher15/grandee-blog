@@ -4,50 +4,57 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TMB | GrAndee Blog</title>
-  <link rel="stylesheet" href="../style.css">
+  <link rel="icon" type="image/png" href="../../images/grandee.png">
+  <link rel="stylesheet" href="../../style.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet-gpx/1.7.0/gpx.min.js" defer></script>
-  <script src="../code.js" defer></script>
+  <script src="../../code.js" defer></script>
 </head>
 <body>
   <div class="stage-strip" id="stageStrip" aria-live="polite" hidden>
-  <div class="stage-strip-current">
-    <span class="stage-strip-dot" id="stageStripDot" aria-hidden="true"></span>
-    <span id="stageStripLabel">Route</span>
+    <div class="stage-strip-current">
+      <span class="stage-strip-dot" id="stageStripDot" aria-hidden="true"></span>
+      <span id="stageStripLabel">Route</span>
+    </div>
+    <div class="stage-strip-actions">
+      <a href="#day-1" id="stagePrevLink" class="stage-strip-nav">Prev Stage</a>
+      <a href="#day-2" id="stageNextLink" class="stage-strip-nav">Next Stage</a>
+      <a href="#top-map" class="stage-strip-map">↑ Map</a>
+    </div>
   </div>
-<div class="stage-strip-actions">
-  <a href="#day-1" id="stagePrevLink" class="stage-strip-nav">Prev</a>
-  <a href="#day-2" id="stageNextLink" class="stage-strip-nav">Next</a>
-  <a href="#top-map" class="stage-strip-map">↑ Map</a>
-</div>
-</div>
 
-  <header>
-    <nav>
-      <a href="../index.html">← Back to Home</a>
-    </nav>
-  </header>
+<header>
+  <a href="../../index.html" class="brand-link">
+    <img src="../../images/grandee.png" alt="GrAndee" class="brand-logo">
+  </a>
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../index.html">Home</a>
+      <span aria-hidden="true">/</span>
+      <!--<a href="../../alps.html">The Alps</a> 
+      <span aria-hidden="true">/</span>-->
+      <span aria-current="page">Tour du Mont Blanc</span>
+  </nav>
+</header>
 
   <main>
     <article>
-      <span class="date">December 11, 2026</span>
+      <span class="date">September 11-20, 2025</span>
       <h1>Tour du Mont Blanc</h1>
 
       <div class="summary-box">
         <h3>Trip Overview: 7-Day TMB</h3>
-        <p>We tackled the full Tour du Mont Blanc counter-clockwise in seven days, linking France, Italy, and Switzerland while choosing every variant along the way 
-          (followed by a victory-lap in Chamonix). To keep things flexible in mountain weather, we intentionally booked our refuges right before major variant junctions 
+        <p>We tackled the full Tour du Mont Blanc counter-clockwise in seven days, linking France, Italy, and Switzerland while choosing every variant along the way. 
+          To keep things flexible in mountain weather, we intentionally booked our refuges right before major variant junctions 
           so we could easily bail onto the standard valley route if storms rolled in. Coming from Utah's Wasatch Mountains, the steep climbs and scrambles felt right at home.</p>
 
         <ul class="trip-stats">
-          <li><strong>Dates:</strong> September 11–20, 2026</li>
+          <li><strong>Dates:</strong> September 11–20, 2025</li>
           <li><strong>Route:</strong> Chamonix → Les Houches → Le Pontet → Refuge des Mottets → Rifugio Giorgio Bertone → Auberge Maya-Joie → Refuge Le Peuty → Chamonix</li>
-          <li><strong>Duration:</strong> 7-Day Trek / 6 Nights (Self-guided, refuge-to-refuge. 111 miles, +41K ft gain, -41K ft loss)</li>
+          <li><strong>Duration:</strong> 7-Day Trek / 6 Nights (+1 Aiguille du Midi bonus day). 110.88 miles, +41,275 ft gain, -41,736 ft loss</li>
           <li><strong>Variants Completed:</strong> Col de Tricot, Col des Fours, Mont de la Saxe, Fenêtre d'Arpette, Aiguillette des Possettes, Lacs des Chéserys & Lac Blanc</li>
           <li><strong>Weather:</strong> Moody on days 1 and 2, rainy morning on day 3, followed by four straight days of sunshine</li>
-          <li><strong>Top Highlights:</strong> High ridge-line views on each variant (the Trient Glacier from Fenêtre d'Arpette takes the crown), endless views of the Mont Blanc massiv, sleeping in a yurt at Le Peuty, listening to the music box at Mottets, riding the Midi tram, and crossing paths with a hissing chamois</li>
-          <li><strong>Biggest Regret:</strong> Not booking an overnight stay at Refuge du Lac Blanc, ordering ham sandwiches at Bertone, and not sorting out the buses before leaving the States</li>
+          <li><strong>Top Highlights:</strong> Views on each variant (Fenêtre d'Arpette takes the crown), sleeping in a yurt at Le Peuty, listening to the music box at Mottets, riding the Midi tram</li>
+          <li><strong>Biggest Regret:</strong> Not booking an overnight stay at Refuge du Lac Blanc, not sorting out the buses before leaving the States</li>
         </ul>
       </div>
 
@@ -66,87 +73,101 @@
           if (typeof renderTmbGpxMap === "function") {
             renderTmbGpxMap("tmb-map", [
               {
-                gpxUrl: "../gpx/tmb/slim_gpx_day1.gpx",
+                gpxUrl: "../../gpx/tmb/slim_gpx_day1.gpx",
                 targetId: "day-1",
-                label: "Day 1",
+                label: "Stage 1",
                 variant: "Arrival Walk",
                 title: "Chamonix to Les Houches",
                 gain: "+4,485 ft",
                 movingTime: "4.75 hours",
                 totalTime: "4.75 hours",
                 loss: "-4,569 ft",
+                stay: "Ibis",
+                stayNote: "Hotel with private room/bath • Solid breakfast",
                 hook: "Shook out airport legs on the rocky switchbacks and chained sections from Chamonix into Les Houches."
               },
               {
-                gpxUrl: "../gpx/tmb/slim_gpx_day2.gpx",
+                gpxUrl: "../../gpx/tmb/slim_gpx_day2.gpx",
                 targetId: "day-2",
-                label: "Day 2",
+                label: "Stage 2",
                 variant: "Col de Tricot",
                 title: "Les Houches to Le Pontet",
                 gain: "+5,265 ft",
                 loss: "-4,677 ft",
                 movingTime: "5.5 hours",
                 totalTime: "6.75 hours",
+                stay: "Le Pontet",
+                stayNote: "2 person room/shared bath • Solid dinner & breakfast • dry ham lunch",
                 hook: "Sprinted across the swaying suspension bridge on the Col de Tricot variant and pushed past Les Contamines to Le Pontet."
               },
               {
-                gpxUrl: "../gpx/tmb/slim_gpx_day3.gpx",
+                gpxUrl: "../../gpx/tmb/slim_gpx_day3.gpx",
                 targetId: "day-3",
-                label: "Day 3",
+                label: "Stage 3",
                 variant: "Col des Fours Variant",
                 title: "Le Pontet to Mottets",
                 gain: "+5,529 ft",
                 loss: "-3,265 ft",
                 movingTime: "5.5 hours",
                 totalTime: "7 hours",
+                stay: "Refuge des Mottets",
+                stayNote: "4 person room/shared bath • Solid dinner & breakfast",
                 hook: "Climbed through steady rain over Col du Bonhomme and up onto the pass of Col des Fours."
               },
               {
-                gpxUrl: "../gpx/tmb/slim_gpx_day4.gpx",
+                gpxUrl: "../../gpx/tmb/slim_gpx_day4.gpx",
                 targetId: "day-4",
-                label: "Day 4",
+                label: "Stage 4",
                 variant: "Lago del Miage Detour",
                 title: "Mottets to Bertone",
                 gain: "+6,894 ft",
                 loss: "-6,511 ft",
                 movingTime: "7 hours",
                 totalTime: "8.5 hours",
+                stay: "Rifugio Giorgio Bertone",
+                stayNote: "2 person room/shared bath • Solid dinner, skimpy breakfast • gross ham lunch",
                 hook: "Crossed into Italy, stopped for croissants and pizza, and climbed to Bertone."
               },
               {
-                gpxUrl: "../gpx/tmb/slim_gpx_day5.gpx",
+                gpxUrl: "../../gpx/tmb/slim_gpx_day5.gpx",
                 targetId: "day-5",
-                label: "Day 5",
+                label: "Stage 5",
                 variant: "Mont de la Saxe",
                 title: "Bertone to La Fouly",
                 gain: "+6,325 ft",
                 loss: "-7,461 ft",
                 movingTime: "7.5 hours",
                 totalTime: "9 hours",
+                stay: "Auberge Maya-Joie",
+                stayNote: "4 person room/shared bath • Least favorite stay",
                 hook: "Traversed the Mont de la Saxe ridge before crossing Grand Col Ferret into Switzerland."
               },
               {
-                gpxUrl: "../gpx/tmb/slim_gpx_day6.gpx",
+                gpxUrl: "../../gpx/tmb/slim_gpx_day6.gpx",
                 targetId: "day-6",
-                label: "Day 6",
+                label: "Stage 6",
                 variant: "Fenêtre d'Arpette",
                 title: "La Fouly to Le Peuty",
                 gain: "+5,707 ft",
                 loss: "-6,742 ft",
                 movingTime: "6.5 hours",
                 totalTime: "8.5 hours",
+                stay: "Refuge Le Peuty",
+                stayNote: "4 person room/communal bath • Solid dinner & breakfast • best lunch",
                 hook: "Scrambled through the steep boulder field to the Trient Glacier overlook and slept in a yurt at Le Peuty."
               },
               {
-                gpxUrl: "../gpx/tmb/slim_gpx_day7.gpx",
+                gpxUrl: "../../gpx/tmb/slim_gpx_day7.gpx",
                 targetId: "day-7",
-                label: "Day 7",
+                label: "Stage 7",
                 variant: "Aiguillette des Possettes, Lacs des Chéserys & Lac Blanc",
                 title: "Le Peuty to Chamonix",
                 gain: "+7,075 ft",
                 loss: "-7,911 ft",
                 movingTime: "7.5 hours",
                 totalTime: "9.75 hours",
+                stay: "Eden",
+                stayNote: "Hotel with private room/bath • Solid breakfast • Solid views",
                 hook: "Climbed the switchbacks past Lacs des Chéserys and Lac Blanc before descending all the way into Chamonix."
               },
               {
@@ -170,10 +191,10 @@
       <section class="day-section day-1" id="day-1">
         <header class="day-header">
           <div class="day-header-main">
-            <span class="day-kicker"><span class="day-dot" aria-hidden="true"></span>Day 01 • Chamonix to Les Houches</span>
+            <span class="day-kicker"><span class="day-dot" aria-hidden="true"></span>Stage 1 of 7 • Chamonix to Les Houches</span>
           </div>
           <div class="day-kicker">
-            <span class="day-stats">9.68 mi • +4485 ft/ -4569 ft</span>
+            <span class="day-stats">9.68 mi • +4485 ft / -4569 ft</span>
           </div>
         </header>
         <div class="day-content">
@@ -183,7 +204,7 @@
             book the buses — <em>foreshadowing</em> — before you leave the States.</p>
 
           <figure class="photo-tall">
-            <img src="../images/tmb/arrival_jesus.JPG" alt="Statue of Jesus along the trail toward Les Houches">
+            <img src="../../images/tmb/day1_pic1_jesus.JPG" alt="Statue of Jesus along the trail toward Les Houches">
             <figcaption>Statue of Jesus along the trail to Les Houches</figcaption>
           </figure>
 
@@ -194,11 +215,11 @@
 
           <div class="photo-grid">
             <figure>
-              <img src="../images/tmb/arrival_chains.JPG" alt="Trail chains on the approach to Les Houches">
+              <img src="../../images/tmb/day1_pic2_chains.JPG" alt="Trail chains on the approach to Les Houches">
               <figcaption>Trail chains (overkill in dry weather)</figcaption>
             </figure>
             <figure>
-              <img src="../images/tmb/arrival_terrain.jpeg" alt="Rocky trail terrain on arrival day">
+              <img src="../../images/tmb/day1_pic3_arrival_terrain.jpeg" alt="Rocky trail terrain on arrival day">
               <figcaption>Rocky switchbacks out of Chamonix</figcaption>
             </figure>
           </div>
@@ -208,11 +229,11 @@
             start, but we were officially on the trail.</p>
           <div class="photo-grid">
             <figure>
-              <img src="../images/tmb/arrival_start_andee.JPG" alt="Andee at the start in Les Houches" loading="lazy">
+              <img src="../../images/tmb/day1_pic4_start_andee.JPG" alt="Andee at the start in Les Houches" loading="lazy">
               <figcaption>Les Houches start!</figcaption>
             </figure>
             <figure>
-              <img src="../images/tmb/arrival_start_greg.jpeg" alt="Greg at the start in Les Houches" loading="lazy">
+              <img src="../../images/tmb/day1_pic5_start_greg.jpeg" alt="Greg at the start in Les Houches" loading="lazy">
               <figcaption>Ready to roll</figcaption>
             </figure>
           </div>
@@ -223,7 +244,7 @@
       <section class="day-section day-2" id="day-2">
         <header class="day-header">
           <div class="day-header-main">
-            <span class="day-kicker"><span class="day-dot" aria-hidden="true"></span>Day 02 • Les Houches to Le Pontet (via Col de Tricot Variant)</span>
+            <span class="day-kicker"><span class="day-dot" aria-hidden="true"></span>Stage 2 of 7 • Les Houches to Le Pontet (via Col de Tricot Variant)</span>
           </div>
           <div class="day-kicker">
             <span class="day-stats">14.5 mi • +5265 ft / -4677 ft</span>
@@ -234,7 +255,7 @@
             we treated ourselves to a big breakfast (best of the trip) and stepped onto the trail.</p>
 
           <figure class="photo-tall">
-            <img src="../images/tmb/day1_start.jpeg" alt="Starting Day 1 of the Tour du Mont Blanc">
+            <img src="../../images/tmb/day2_pic1_start.jpeg" alt="Starting the Tour du Mont Blanc">
             <figcaption>Starting the Tour du Mont Blanc full of energy</figcaption>
           </figure>
 
@@ -243,11 +264,11 @@
 
           <div class="photo-grid">
             <figure>
-              <img src="../images/tmb/day1_variant_2.JPG" alt="Rolling hills along Col de Tricot variant">
+              <img src="../../images/tmb/day2_pic2_variant_ridge.JPG" alt="Rolling hills along Col de Tricot variant">
               <figcaption>Climbing the ridge on Col de Tricot variant</figcaption>
             </figure>
             <figure>
-              <img src="../images/tmb/day1_bridge.jpeg" alt="Suspension bridge on Col de Tricot variant">
+              <img src="../../images/tmb/day2_pic3_bridge.jpeg" alt="Suspension bridge on Col de Tricot variant">
               <figcaption>Safe on the far side before Greg could bounce the bridge</figcaption>
             </figure>
           </div>
@@ -255,7 +276,7 @@
           <h3>Pushing Past Les Contamines to Le Pontet</h3>
 
           <p>By the time the trail dropped into Les Contamines, we really should have stopped for lunch. Instead, we walked straight through town before realizing 
-            every food option was officially behind us. Running purely on pure stubbornness, we pushed through to our stop for the night at Le Pontet.</p>
+            every food option was officially behind us. Running on pure stubbornness, we pushed through to our stop for the night at Le Pontet.</p>
 
           <p>Arriving early meant one thing: collapsing immediately onto their outdoor furniture for a nap. Le Pontet splits small cabin-like buildings into four single 
             rooms with a shared bath. They also have a campground with a communal bathroom that we mistakenly took as ours until we noticed the one right inside our cabin. 
@@ -263,11 +284,11 @@
 
           <div class="photo-grid">
             <figure>
-              <img src="../images/tmb/day1_ridge.jpeg" alt="Ridge to Mont Truc">
+              <img src="../../images/tmb/day2_pic4_mont_truc.jpeg" alt="Ridge to Mont Truc">
               <figcaption>Ridge to Mont Truc</figcaption>
             </figure>
             <figure>
-              <img src="../images/tmb/day1_variant_refugio.JPG" alt="Looking down on Refuge de Miage after descending Col de Tricot">
+              <img src="../../images/tmb/day2_pic5_variant_refugio.JPG" alt="Looking down on Refuge de Miage after descending Col de Tricot">
               <figcaption>Looking down on Refuge de Miage after descending Col de Tricot</figcaption>
             </figure>
           </div>
@@ -278,7 +299,7 @@
       <section class="day-section day-3" id="day-3">
         <header class="day-header">
           <div class="day-header-main">
-            <span class="day-kicker"><span class="day-dot" aria-hidden="true"></span>Day 03 • Le Pontet to Mottets (via Col des Fours Variant)</span>
+            <span class="day-kicker"><span class="day-dot" aria-hidden="true"></span>Stage 3 of 7 • Le Pontet to Mottets (via Col des Fours Variant)</span>
           </div>
           <div class="day-kicker">
             <span class="day-stats">12.9 mi • +5529 ft / -3265 ft</span>
@@ -292,7 +313,7 @@
             detouring up into the clouds toward Lacs Jovet, we kept our heads down and pushed steadily upward.</p>
 
           <figure>
-            <img src="../images/tmb/day2_rain.JPG" alt="Hiking in ponchos in light rain on Day 2">
+            <img src="../../images/tmb/day3_pic1_rain.JPG" alt="Hiking in ponchos in light rain">
             <figcaption>Hiking in ponchos up toward Col du Bonhomme</figcaption>
           </figure>
 
@@ -306,11 +327,11 @@
 
           <div class="photo-grid">
             <figure>
-              <img src="../images/tmb/day2_view.jpeg" alt="Jagged peaks seen from the Col des Fours pass">
+              <img src="../../images/tmb/day3_pic2_view.jpeg" alt="Jagged peaks seen from the Col des Fours pass">
               <figcaption>Worth the climb: jagged peaks from Col des Fours</figcaption>
             </figure>
             <figure>
-              <img src="../images/tmb/day2_lake_mires.JPG" alt="Reflections on Lac des Mires">
+              <img src="../../images/tmb/day3_pic3_lake_mires.JPG" alt="Reflections on Lac des Mires">
               <figcaption>Reflections on Lac des Mires (site of the world's driest sandwich)</figcaption>
             </figure>
           </div>
@@ -321,11 +342,11 @@
 
           <div class="photo-grid">
             <figure>
-              <img src="../images/tmb/day2_cows.jpeg" alt="Alpine cows grazing on Day 2">
+              <img src="../../images/tmb/day3_pic4_cows.jpeg" alt="Alpine cows grazing on Day 2">
               <figcaption>Alpine cows along the route</figcaption>
             </figure>
             <figure>
-              <img src="../images/tmb/day2_mottets_high.JPG" alt="Refuge des Mottets">
+              <img src="../../images/tmb/day3_pic5_mottets.JPG" alt="Refuge des Mottets">
               <figcaption>Home for the night at Refuge des Mottets</figcaption>
             </figure>
           </div>
@@ -336,7 +357,7 @@
       <section class="day-section day-4" id="day-4">
         <header class="day-header">
           <div class="day-header-main">
-            <span class="day-kicker"><span class="day-dot" aria-hidden="true"></span>Day 04 • Mottets to Bertone with Lago del Miage Detour</span>
+            <span class="day-kicker"><span class="day-dot" aria-hidden="true"></span>Stage 4 of 7 • Mottets to Bertone with Lago del Miage Detour</span>
           </div>
           <div class="day-kicker">
             <span class="day-stats">19.1 mi • +6894 ft / -6511 ft</span>
@@ -350,7 +371,7 @@
             ridge.</p>
 
           <figure class="photo-tall">
-            <img src="../images/tmb/day3_view_blanc.JPG" alt="Mont Blanc massif partly in clouds from Col de la Seigne">
+            <img src="../../images/tmb/day4_pic1_view_blanc.JPG" alt="Mont Blanc massif partly in clouds from Col de la Seigne">
             <figcaption>Mont Blanc massif with clouds clinging to the summit</figcaption>
           </figure>
 
@@ -364,11 +385,11 @@
 
           <div class="photo-grid">
             <figure>
-              <img src="../images/tmb/day3_lakemiage.jpeg" alt="Lago del Miage near Cabane du Combal">
+              <img src="../../images/tmb/day4_pic2_lake_miage.jpeg" alt="Lago del Miage near Cabane du Combal">
               <figcaption>Lago del Miage (shrunk down to its fall size)</figcaption>
             </figure>
             <figure>
-              <img src="../images/tmb/day3_courmeyer_first.jpeg" alt="First view of Courmayeur and the climb toward Bertone">
+              <img src="../../images/tmb/day4_pic3_courmeyer.jpeg" alt="First view of Courmayeur and the climb toward Bertone">
               <figcaption>First view of Courmayeur, with the climb toward Bertone ahead</figcaption>
             </figure>
           </div>
@@ -381,11 +402,11 @@
 
           <div class="photo-grid">
             <figure>
-              <img src="../images/tmb/day3_pizza.jpeg" alt="Slices of pizza in Courmayeur">
+              <img src="../../images/tmb/day4_pic4_pizza.jpeg" alt="Slices of pizza in Courmayeur">
               <figcaption>Eating like kings at Pan Per Focaccia in Courmayeur</figcaption>
             </figure>
             <figure>
-              <img src="../images/tmb/day3_bertone.jpeg" alt="View back toward Mont Blanc from Rifugio Bertone">
+              <img src="../../images/tmb/day4_pic5_bertone.JPG" alt="View back toward Mont Blanc from Rifugio Bertone">
               <figcaption>Looking back toward Mont Blanc from Bertone</figcaption>
             </figure>
           </div>
@@ -396,7 +417,7 @@
       <section class="day-section day-5" id="day-5">
         <header class="day-header">
           <div class="day-header-main">
-            <span class="day-kicker"><span class="day-dot" aria-hidden="true"></span>Day 05 • Bertone to La Fouly via Mont de la Saxe Variant</span>
+            <span class="day-kicker"><span class="day-dot" aria-hidden="true"></span>Stage 5 of 7 • Bertone to La Fouly via Mont de la Saxe Variant</span>
           </div>
           <div class="day-kicker">
             <span class="day-stats">18.7 mi • +6325 ft / -7461 ft</span>
@@ -408,7 +429,7 @@
           <p>Rather than following the crowd along the main balcony trail, we climbed onto the exposed spine of the Mont de la Saxe variant. It was an unexpected hidden gem with sweeping views and a dramatic curve that framed the Mont Blanc massif as we dropped back toward the main route.</p>
 
           <figure>
-            <img src="../images/tmb/day4_high.jpeg" alt="High ridge view along the Mont de la Saxe variant">
+            <img src="../../images/tmb/day5_pic1_saxe.jpeg" alt="High ridge view along the Mont de la Saxe variant">
             <figcaption>Crowd-free ridge walking on the Mont de la Saxe variant</figcaption>
           </figure>
 
@@ -422,11 +443,11 @@
 
           <div class="photo-grid">
             <figure>
-              <img src="../images/tmb/day4_framed.jpeg" alt="Mountain peaks framed from the Mont de la Saxe variant">
+              <img src="../../images/tmb/day5_pic2_framed.jpeg" alt="Mountain peaks framed from the Mont de la Saxe variant">
               <figcaption>The Mont Blanc massif framed along the Mont de la Saxe curve</figcaption>
             </figure>
             <figure>
-              <img src="../images/tmb/day4_grandcol.JPG" alt="Climbing toward Grand Col Ferret">
+              <img src="../../images/tmb/day5_pic3_grandcol.JPG" alt="Climbing toward Grand Col Ferret">
               <figcaption>Grinding up Grand Col Ferret toward the Swiss border</figcaption>
             </figure>
           </div>
@@ -435,15 +456,15 @@
 
           <p>Down in La Fouly we checked into Auberge Maya-Joie—easily my least favorite stay of the trek. Just like Bertone, Maya had us stash our bags downstairs while we slept upstairs. The owner had weirdly talked us out of booking dinner and, instead, sent us to the local supermarket. Officially traumatized by trail ham, we stocked up on bread, cheese, and snacks to cover both dinner and tomorrow's lunch. I greeted the cashier with a confident <em>Schönen Tag</em> before remembering we were in French-speaking Switzerland.</p>
 
-          <p>Back upstairs, we met our bunkmates: two friendly Germans from Hamburg and Frankfurt. Testing my German proved it has seen better days—haha—though their English was great and they made fun company. Maya-Joie was cheap for Switzerland, though I would not book it twice.</p>
+          <p>Back upstairs, we met our bunkmates: two friendly Germans from Hamburg and Frankfurt. Testing my German proved it has seen better days, though their English was great and they made fun company. Maya-Joie was cheap for Switzerland, though I would not book it twice.</p>
 
           <div class="photo-grid">
             <figure>
-              <img src="../images/tmb/day4_lafouly.jpeg" alt="Descending into the Swiss Val Ferret toward La Fouly">
+              <img src="../../images/tmb/day5_pic4_lafouly.jpeg" alt="Descending into the Swiss Val Ferret toward La Fouly">
               <figcaption>Dropping into Switzerland's Val Ferret toward La Fouly</figcaption>
             </figure>
             <figure>
-              <img src="../images/tmb/day4_lafouly_landscape.JPG" alt="Stream flowing through La Fouly">
+              <img src="../../images/tmb/day5_pic5_lafouly_landscape.JPG" alt="Stream flowing through La Fouly">
               <figcaption>Water flowing through La Fouly</figcaption>
             </figure>
           </div>
@@ -454,7 +475,7 @@
       <section class="day-section day-6" id="day-6">
         <header class="day-header">
           <div class="day-header-main">
-            <span class="day-kicker"><span class="day-dot" aria-hidden="true"></span>Day 06 • La Fouly to Le Peuty via Fenêtre d'Arpette Variant</span>
+            <span class="day-kicker"><span class="day-dot" aria-hidden="true"></span>Stage 6 of 7 • La Fouly to Le Peuty via Fenêtre d'Arpette Variant</span>
           </div>
           <div class="day-kicker">
             <span class="day-stats">18.1 mi • +5707 ft / -6742 ft</span>
@@ -466,7 +487,7 @@
           <p>Champex-Lac itself felt like a postcard lakeside village, complete with turquoise water and a bakery where we picked up chocolate croissants.</p>
 
           <figure>
-            <img src="../images/tmb/day5_lac_champex.JPG" alt="Turquoise water at Champex-Lac">
+            <img src="../../images/tmb/day6_pic1_lac_champex.JPG" alt="Turquoise water at Champex-Lac">
             <figcaption>The turquoise water of Champex-Lac</figcaption>
           </figure>
 
@@ -478,11 +499,11 @@
 
           <div class="photo-grid">
             <figure>
-              <img src="../images/tmb/day5_boulderfield.jpeg" alt="Boulder field on the approach to Fenêtre d'Arpette">
+              <img src="../../images/tmb/day6_pic2_boulderfield.jpeg" alt="Boulder field on the approach to Fenêtre d'Arpette">
               <figcaption>Picking through the boulder field up to Fenêtre d'Arpette</figcaption>
             </figure>
             <figure>
-              <img src="../images/tmb/day5_darpett.jpeg" alt="Trient Glacier viewed from Fenêtre d'Arpette">
+              <img src="../../images/tmb/day6_pic3_darpett.jpeg" alt="Trient Glacier viewed from Fenêtre d'Arpette">
               <figcaption>Worth every step: the Trient Glacier</figcaption>
             </figure>
           </div>
@@ -497,11 +518,11 @@
 
           <div class="photo-grid">
             <figure>
-              <img src="../images/tmb/day5_bridge_profile.JPG" alt="Suspension bridge along the descent on Day 5">
+              <img src="../../images/tmb/day6_pic4_bridge.JPG" alt="Suspension bridge along the descent">
               <figcaption>The bridge Greg bounced on</figcaption>
             </figure>
             <figure>
-              <img src="../images/tmb/day5_yurt.JPG" alt="Yurt accommodation at Gîte Alpage Le Peuty">
+              <img src="../../images/tmb/day6_pic5_yurt.JPG" alt="Yurt accommodation at Gîte Alpage Le Peuty">
               <figcaption>Our cozy yurt for the night at Gîte Alpage Le Peuty</figcaption>
             </figure>
           </div>
@@ -512,7 +533,7 @@
       <section class="day-section day-7" id="day-7">
         <header class="day-header">
           <div class="day-header-main">
-            <span class="day-kicker"><span class="day-dot" aria-hidden="true"></span>Day 07 • Le Peuty to Chamonix via Aiguillette des Possettes, Lacs des Chéserys & Lac Blanc</span>
+            <span class="day-kicker"><span class="day-dot" aria-hidden="true"></span>Stage 7 of 7 • Le Peuty to Chamonix via Aiguillette des Possettes, Lacs des Chéserys & Lac Blanc</span>
           </div>
           <div class="day-kicker">
             <span class="day-stats">17.9 mi • +7075 ft / -7911 ft</span>
@@ -527,7 +548,7 @@
             climbing.</p>
 
           <figure>
-            <img src="../images/tmb/day6_lac_blanc.jpeg" alt="Lac Blanc with Mont Blanc rising behind it">
+            <img src="../../images/tmb/day7_pic1_lac_blanc.jpeg" alt="Lac Blanc with Mont Blanc rising behind it">
             <figcaption>Highlight: Lac Blanc with Mont Blanc towering behind it</figcaption>
           </figure>
 
@@ -542,11 +563,11 @@
 
           <div class="photo-grid">
             <figure>
-              <img src="../images/tmb/day6_ridgeline_views.jpeg" alt="Panoramic views from the high ridgeline">
+              <img src="../../images/tmb/day7_pic2_ridgeline_views.jpeg" alt="Panoramic views from the high ridgeline">
               <figcaption>Worth the "switchbacks from hell": high ridge-line panoramas</figcaption>
             </figure>
             <figure>
-              <img src="../images/tmb/day6_littlelakes.jpeg" alt="Lacs des Chéserys alpine lakes">
+              <img src="../../images/tmb/day7_pic3_lacs_des_cheserys.jpeg" alt="Lacs des Chéserys alpine lakes">
               <figcaption>Lacs des Chéserys — site of the trip's best trail lunch</figcaption>
             </figure>
           </div>
@@ -562,11 +583,11 @@
 
           <div class="photo-grid">
             <figure>
-              <img src="../images/tmb/day6_flegere.JPG" alt="Lake near the La Flégère cable car">
+              <img src="../../images/tmb/day7_pic4_flegere.JPG" alt="Lake near the La Flégère cable car">
               <figcaption>Tarn near the La Flégère cable car</figcaption>
             </figure>
             <figure>
-              <img src="../images/tmb/day6_chamois_land.JPG" alt="Hissing chamois spotted during the descent">
+              <img src="../../images/tmb/day7_pic5_chamois.JPG" alt="Hissing chamois spotted during the descent">
               <figcaption>The hissing chamois on the descent</figcaption>
             </figure>
           </div>
@@ -587,7 +608,7 @@
           <p>We built in one extra day in Chamonix to play tourist and quickly learned that tired legs and travel logistics make a rough combination. Our old nemesis, Swiss Tours, struck again when both of our cards blocked the foreign transaction. Fortunately, Greg's phone plan let him call his bank and clear the charge, which saved us from paying triple.</p>
 
           <figure>
-            <img src="../images/tmb/ga_midi_top_color.jpeg" alt="View from the top of Aiguille du Midi">
+            <img src="../../images/tmb/midi_pic1_top_ga.jpeg" alt="View from the top of Aiguille du Midi">
             <figcaption>Top of Aiguille du Midi</figcaption>
           </figure>
 
@@ -597,11 +618,11 @@
 
           <div class="photo-grid">
             <figure>
-              <img src="../images/tmb/midi_climbers_1.jpeg" alt="Mountaineers on the ridge near Aiguille du Midi">
+              <img src="../../images/tmb/midi_pic2_climbers_1.jpeg" alt="Mountaineers on the ridge near Aiguille du Midi">
               <figcaption>Climbers on the ridge</figcaption>
             </figure>
             <figure>
-              <img src="../images/tmb/midi_climbers_2.jpeg" alt="Alpine climbers along the exposed route">
+              <img src="../../images/tmb/midi_pic3_climbers_2.jpeg" alt="Alpine climbers along the exposed route">
               <figcaption>Close-up of Mont Blanc</figcaption>
             </figure>
           </div>
@@ -612,11 +633,11 @@
 
           <div class="photo-grid">
             <figure>
-              <img src="../images/tmb/midi_structure.jpeg" alt="Aiguille du Midi station built into the mountain">
-              <figcaption>Station built into the mountain rock</figcaption>
+              <img src="../../images/tmb/midi_pic4_structure.jpeg" alt="Aiguille du Midi station built into the mountain">
+              <figcaption>Station built into the mountain rock</figcaption>ß
             </figure>
             <figure>
-              <img src="../images/tmb/midi_climbers_3.JPG" alt="High-alpine route starting point near Aiguille du Midi">
+              <img src="../../images/tmb/midi_pic5_climbers_3.JPG" alt="High-alpine route starting point near Aiguille du Midi">
               <figcaption>More Climbers</figcaption>
             </figure>
           </div>
@@ -668,7 +689,7 @@
         <li><strong>Osprey Kite 46L</strong> Downsize to a ~22L vest-style pack. The Kite is too heavy.</li>
         <li><strong>20000 mAh Anker Power Bank</strong> Drop to a 10000 mAh bank. Refuges had outlets where we topped off the bank instead of actually needing the 20000 mAh.</li>
         <li><strong>Puffy Coat and Vest</strong> Upgrade to a better lightweight puffy instead of having two items.</li>
-        <li><strong>Darn Tough Socks</strong> 2 extra pairs of socks. Reduce to 3 pairs and rotate.</li>
+        <li><strong>Darn Tough Socks</strong> Trimmed 2 of the 5 pairs; 3 pairs rotated with sink washes is enough.</li>
       </ul>
     </article>
   </div>
@@ -677,11 +698,14 @@
   </p>
 </section>
     </article>
-  </main>
+</main>
 
-  <footer>
-    <p>© 2026 GrAndee Blog</p>
-  </footer>
+<footer>
+  <div class="footer-brand">
+    <img src="../../images/grandee.png" alt="GrAndee emblem" class="footer-logo">
+    <span>GrAndee Blog</span>
+  </div>
+</footer>
 <a class="floating-map-btn" id="floatingMapBtn" href="#top-map" aria-label="Return to route map">&uarr; Map</a>
 </body>
 </html>
